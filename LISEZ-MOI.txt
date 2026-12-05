@@ -1,0 +1,49 @@
+APPEL — LYCEE MIKOLONGO
+
+CONTENU
+- index.html : application et listes d'élèves intégrées
+- manifest.webmanifest : informations d'installation
+- sw.js : cache hors connexion
+- icon.svg : icône de l'application
+
+INSTALLATION SUR TELEPHONE
+1. Publier les quatre fichiers dans le même dossier d'un hébergement HTTPS.
+   Le service worker ne peut pas être installé depuis un simple fichier HTML ouvert
+   directement (file://). Un hébergement statique HTTPS convient.
+2. Ouvrir l'adresse HTTPS dans Chrome sur Android (ou Safari sur iPhone).
+3. Laisser la page se charger une première fois avec Internet.
+4. Android/Chrome : menu ⋮ > Installer l'application ou Ajouter à l'écran d'accueil.
+   iPhone/Safari : Partager > Sur l'écran d'accueil.
+5. Ouvrir ensuite l'icône installée. Après le premier chargement complet, l'interface
+   est mise en cache et peut être ouverte hors connexion.
+
+UTILISATION SANS INSTALLATION (FICHIER HTML)
+- Vous pouvez ouvrir directement index.html depuis le téléphone ou l'ordinateur,
+  sans installer l'application et sans connexion Internet.
+- L'application fonctionne alors comme une page locale. Les modifications sont
+  enregistrées automatiquement dans le stockage du navigateur (localStorage),
+  si le navigateur autorise ce stockage pour les fichiers locaux.
+- Utilisez le bouton 💾 dans l'application puis « Télécharger la sauvegarde » pour
+  obtenir un fichier JSON indépendant. C'est la copie de sécurité à conserver.
+- Pour reprendre vos données, ouvrez le même fichier HTML dans le même navigateur
+  et le même profil, puis 💾 > « Restaurer une sauvegarde » si nécessaire.
+- Évitez la navigation privée. Ne déplacez pas le fichier HTML et n'effacez pas les
+  données du navigateur sans avoir d'abord téléchargé une sauvegarde JSON.
+- Sur certains téléphones, l'ouverture d'un fichier local depuis un gestionnaire
+  de fichiers peut utiliser un lecteur intégré qui ne conserve pas le stockage.
+  Dans ce cas, ouvrez le HTML avec Chrome ou un navigateur normal et vérifiez le
+  message de stockage dans 💾 avant de saisir un appel.
+
+Les données du navigateur ne sont pas synchronisées entre appareils. Le JSON
+permet de transférer les données manuellement d'un appareil à un autre.
+
+IMPORTANT
+L'installation hors connexion et le stockage local doivent être testés sur le téléphone
+réel avant le premier appel officiel. Cette version ne fournit pas de sauvegarde cloud.
+
+
+NOUVEAUTÉS DE CETTE VERSION
+- Bilan trimestriel par élève : choisissez le trimestre et les dates de début/fin. Le tableau calcule les présences, absences justifiées (AJ), absences non justifiées (A) et retards (R), avec export CSV compatible Excel (UTF-8, séparateur point-virgule).
+- Relevé CSV détaillé : une ligne par élève et par séance, avec date, statut et motif ; le tableau peut être filtré et trié dans un tableur.
+- Sauvegarde complète : télécharge un fichier JSON contenant toutes les classes, toutes les séances, les listes d'élèves et les cahiers de texte.
+- Restauration : sélectionnez un fichier JSON créé par l'application. La restauration remplace les données locales après confirmation. Conservez toujours une copie de sauvegarde avant restauration.

@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Appel Mikolongo">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Appel Mikolongo">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Appel - Lycée Mikolongo</title>
+<style>
+  :root{--bg:#f1f5f9;--card:#fff;--primary:#1e3a8a;--primary-soft:#dbeafe;
+    --text:#0f172a;--muted:#64748b;--border:#e2e8f0;
+    --p:#16a34a;--p-bg:#dcfce7;--a:#dc2626;--a-bg:#fee2e2;
+    --aj:#d97706;--aj-bg:#fef3c7;--r:#2563eb;--r-bg:#dbeafe;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.06);--shadow-md:0 4px 12px rgba(0,0,0,.08);
+    --shadow-lg:0 20px 40px rgba(0,0,0,.15);--radius:12px;
+    --transition:cubic-bezier(.4,0,.2,1);--warn:#dc2626;--warn-bg:#fef2f2;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--text);
+    padding-bottom:calc(96px + env(safe-area-inset-bottom));
+    max-width:760px;margin:0 auto;min-height:100vh;-webkit-font-smoothing:antialiased}
+  body.modal-open{overflow:hidden}
+
+  .storage-alert{background:var(--warn-bg);border:2px solid var(--warn);
+    color:var(--warn);padding:14px 16px;margin:0 0 10px;
+    font-size:.85rem;line-height:1.5;border-radius:12px}
+  .storage-alert strong{display:block;margin-bottom:6px;font-size:.95rem}
+
+  header{background:var(--primary);color:#fff;padding:14px 16px 12px;
+    position:sticky;top:0;z-index:20;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+  .header-top{display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:10px;flex-wrap:wrap;gap:10px}
+  .title-block h1{font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
+  .title-block p{font-size:.75rem;opacity:.85;margin-top:2px}
+  .session-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  select,input[type="date"]{background:rgba(255,255,255,.15);color:#fff;
+    border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 8px;
+    font-size:.85rem;font-weight:600;outline:none;max-width:130px;cursor:pointer;
+    -webkit-appearance:none;appearance:none}
+  select:hover,input[type="date"]:hover{background:rgba(255,255,255,.22)}
+  select:focus,input[type="date"]:focus{border-color:rgba(255,255,255,.7)}
+  select option{color:var(--text);background:#fff}
+  .stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+    background:rgba(0,0,0,.2);padding:8px;border-radius:10px;text-align:center}
+  .stat-item{font-size:.72rem;color:rgba(255,255,255,.85)}
+  .stat-val{font-size:1.15rem;font-weight:800;display:block;
+    transition:transform .3s var(--transition)}
+  .stat-val.bump{animation:bump .4s ease}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+  .toolbar{padding:10px 16px;background:var(--card);
+    border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+  .search-row{display:flex;gap:6px;align-items:center}
+  .search-input{flex:1;padding:10px 12px;border:1px solid var(--border);
+    border-radius:8px;font-size:.9rem;background:var(--bg);min-height:40px}
+  .search-input:focus{border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(30,58,138,.1);outline:none}
+  .btn-quick{background:var(--p-bg);color:var(--p);border:1px solid var(--p);
+    border-radius:8px;padding:0 12px;font-size:.8rem;font-weight:700;
+    cursor:pointer;white-space:nowrap;min-height:40px;transition:transform .1s}
+  .btn-quick:active{transform:scale(.95);background:#bbf7d0}
+  .btn-icon{background:var(--bg);border:1px solid var(--border);
+    border-radius:8px;padding:0;min-width:40px;height:40px;font-size:1.1rem;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:transform .1s}
+  .btn-icon:active{transform:scale(.92);background:var(--border)}
+  .filter-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;
+    scrollbar-width:none;-ms-overflow-style:none}
+  .filter-pills::-webkit-scrollbar{display:none}
+  .pill{padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:600;
+    border:1px solid var(--border);background:var(--bg);color:var(--muted);
+    cursor:pointer;white-space:nowrap;min-height:32px;transition:background .2s,transform .1s}
+  .pill:active{transform:scale(.94)}
+  .pill.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+  .student-list{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  .student-card{background:var(--card);border-radius:var(--radius);padding:12px;
+    box-shadow:var(--shadow-sm);border-left:5px solid transparent;
+    transition:border-left-color .25s,background-color .25s,box-shadow .25s}
+  .student-card[data-status="P"]{border-left-color:var(--p)}
+  .student-card[data-status="A"]{border-left-color:var(--a);background:#fffafa}
+  .student-card[data-status="AJ"]{border-left-color:var(--aj);background:#fffdf7}
+  .student-card[data-status="R"]{border-left-color:var(--r);background:#f8fbff}
+  .student-card.animate-in{animation:cardIn .35s both}
+  @keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;
+    margin-bottom:10px;gap:8px}
+  .student-info{display:flex;gap:8px;align-items:baseline}
+  .student-num{font-size:.8rem;font-weight:700;color:var(--muted);min-width:22px}
+  .student-name{font-size:.95rem;font-weight:700;line-height:1.25}
+  .sex-badge{font-size:.7rem;font-weight:700;padding:2px 6px;
+    border-radius:4px;background:var(--bg);color:var(--muted)}
+  .status-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .st-btn{padding:10px 4px;border-radius:8px;border:1.5px solid var(--border);
+    background:#fff;font-size:.82rem;font-weight:700;color:var(--muted);
+    cursor:pointer;text-align:center;min-height:42px;transition:transform .1s}
+  .st-btn:active{transform:scale(.95)}
+  .st-btn.active[data-val="P"]{background:var(--p);color:#fff;border-color:var(--p)}
+  .st-btn.active[data-val="A"]{background:var(--a);color:#fff;border-color:var(--a)}
+  .st-btn.active[data-val="AJ"]{background:var(--aj);color:#fff;border-color:var(--aj)}
+  .st-btn.active[data-val="R"]{background:var(--r);color:#fff;border-color:var(--r)}
+  .excuse-box{margin-top:8px;display:flex;gap:6px;animation:slideDown .25s both}
+  @keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .excuse-input{flex:1;padding:8px 10px;border:1px solid #fcd34d;
+    border-radius:6px;font-size:.82rem;background:#fefce8}
+  .excuse-input:focus{border-color:#f59e0b;outline:none}
+
+  .bottom-bar{position:fixed;bottom:0;left:0;right:0;
+    background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border);
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:20;
+    box-shadow:0 -2px 15px rgba(0,0,0,.08);max-width:760px;margin:0 auto}
+  .action-btn{padding:11px 4px;border-radius:10px;border:none;
+    font-size:.78rem;font-weight:700;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;position:relative;min-height:52px;transition:transform .1s}
+  .action-btn:active{transform:scale(.94)}
+  .action-btn .ico{font-size:1.15rem;line-height:1}
+  .btn-cahier{background:#7c3aed;color:#fff}
+  .btn-cahier.has-content::after{content:'';position:absolute;top:6px;right:6px;
+    width:8px;height:8px;border-radius:50%;background:#22c55e;
+    box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+  .btn-summary{background:var(--primary);color:#fff}
+  .btn-export{background:#0f766e;color:#fff}
+  .btn-reset{background:var(--bg);color:var(--a);border:1px solid var(--border)}
+
+  .modal-backdrop{position:fixed;inset:0;z-index:50;
+    display:flex;align-items:center;justify-content:center;padding:16px;
+    background:rgba(15,23,42,.55);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .25s,visibility .25s}
+  .modal-backdrop.open{opacity:1;visibility:visible;pointer-events:auto}
+  .modal{background:#fff;border-radius:16px;width:100%;max-width:520px;
+    max-height:88vh;display:flex;flex-direction:column;overflow:hidden;
+    box-shadow:var(--shadow-lg);transform:scale(.92) translateY(20px);
+    transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+  .modal-backdrop.open .modal{transform:none}
+  .modal-header{padding:14px 16px;background:var(--primary);color:#fff;
+    display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .modal-header strong{font-size:.95rem}
+  .modal-close{background:rgba(255,255,255,.15);border:none;color:#fff;
+    width:32px;height:32px;border-radius:50%;font-size:1rem;cursor:pointer;
+    display:flex;align-items:center;justify-content:center}
+  .modal-close:active{transform:scale(.9)}
+  .modal-body{padding:16px;overflow-y:auto;font-size:.88rem;line-height:1.5;
+    -webkit-overflow-scrolling:touch}
+  .modal-footer{padding:12px 16px;border-top:1px solid var(--border);
+    display:flex;gap:8px;flex-wrap:wrap}
+  .summary-text{width:100%;height:220px;padding:10px;
+    border:1px solid var(--border);border-radius:8px;font-family:monospace;
+    font-size:.82rem;resize:none;background:var(--bg)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:.78rem;font-weight:600;
+    color:var(--muted);margin-bottom:4px}
+  .field input,.field select,.field textarea{width:100%;padding:10px 12px;
+    border:1px solid var(--border);border-radius:8px;font-size:.9rem;
+    background:var(--bg);font-family:inherit}
+  .field input:focus,.field select:focus,.field textarea:focus{
+    border-color:var(--primary);box-shadow:0 0 0 3px rgba(30,58,138,.1);
+    outline:none;background:#fff}
+  .field textarea{min-height:160px;resize:vertical;font-size:.88rem;line-height:1.5}
+
+  .manage-list{max-height:280px;overflow-y:auto;
+    border:1px solid var(--border);border-radius:8px;margin-top:8px}
+  .manage-item{display:flex;align-items:center;gap:8px;
+    padding:10px 12px;border-bottom:1px solid var(--border);transition:background .15s}
+  .manage-item:last-child{border-bottom:none}
+  .manage-item:hover{background:var(--bg)}
+  .manage-item .num{font-size:.75rem;font-weight:700;color:var(--muted);min-width:22px}
+  .manage-item .name{flex:1;font-size:.85rem;font-weight:600;line-height:1.3}
+  .manage-item .sex-badge{font-size:.7rem}
+  .manage-item .date-info{font-size:.7rem;color:var(--muted);font-style:italic}
+  .del-btn{background:#fee2e2;color:#dc2626;border:none;width:30px;height:30px;
+    border-radius:50%;font-size:14px;font-weight:bold;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .del-btn:active{transform:scale(.88)}
+  .section-title{font-size:.85rem;font-weight:700;color:var(--text);
+    margin:16px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--primary-soft)}
+  .section-title:first-child{margin-top:0}
+
+  .sessions-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .session-item{display:flex;align-items:center;gap:10px;
+    padding:10px 12px;border:1px solid var(--border);border-radius:8px;
+    background:var(--bg);cursor:pointer;transition:background .15s,border-color .15s}
+  .session-item:hover{background:#e2e8f0}
+  .session-item.active{border-color:var(--primary);background:var(--primary-soft)}
+  .session-item .label{font-weight:700;color:var(--primary);min-width:40px;font-size:.85rem}
+  .session-item .date{flex:1;font-size:.85rem}
+  .session-item .meta{font-size:.75rem;color:var(--muted)}
+  .session-item .badge{font-size:.7rem;padding:2px 8px;border-radius:999px;
+    background:var(--p-bg);color:var(--p);font-weight:700}
+  .session-item .badge.empty{background:var(--bg);color:var(--muted)}
+
+  .cahier-date{display:flex;justify-content:space-between;align-items:center;
+    padding:10px 12px;background:var(--primary-soft);border-radius:8px;margin-bottom:16px}
+  .cahier-date-label{font-size:.72rem;font-weight:700;color:var(--primary);
+    text-transform:uppercase;letter-spacing:.5px}
+  .cahier-date-value{font-size:.88rem;font-weight:700;color:var(--text);text-transform:capitalize}
+  .cahier-field{margin-bottom:14px}
+  .cahier-field label{display:block;font-size:.74rem;font-weight:700;
+    color:var(--primary);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+  .cahier-field textarea{width:100%;padding:10px 12px;border:1px solid var(--border);
+    border-radius:8px;font-size:.88rem;background:var(--bg);
+    font-family:inherit;resize:vertical;line-height:1.5}
+  .cahier-field textarea:focus{border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(30,58,138,.1);outline:none;background:#fff}
+  .activities-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:4px}
+  .act-check{display:flex;align-items:center;gap:10px;padding:10px 12px;
+    background:var(--bg);border-radius:8px;font-size:.85rem;cursor:pointer;
+    border:1px solid var(--border);transition:background .15s;user-select:none}
+  .act-check:active{background:#e2e8f0}
+  .act-check input[type="checkbox"]{width:18px;height:18px;
+    accent-color:var(--primary);cursor:pointer;flex-shrink:0}
+  .act-check input[type="checkbox"]:checked ~ span{font-weight:700;color:var(--primary)}
+
+  .toast{position:fixed;bottom:calc(110px + env(safe-area-inset-bottom));
+    left:50%;transform:translate(-50%,30px);background:#0f172a;color:#fff;
+    padding:10px 20px;border-radius:24px;font-size:.85rem;font-weight:600;
+    box-shadow:var(--shadow-md);z-index:100;opacity:0;pointer-events:none;
+    transition:opacity .3s,transform .3s;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.error{background:var(--warn)}
+
+  .report-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .report-controls .field{margin:0}
+  .report-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+  .report-table{width:100%;border-collapse:collapse;font-size:.78rem;white-space:nowrap}
+  .report-table th,.report-table td{padding:8px 7px;border-bottom:1px solid var(--border);text-align:center}
+  .report-table th{background:var(--primary-soft);color:var(--primary);position:sticky;top:0}
+  .report-table td:nth-child(2),.report-table th:nth-child(2){text-align:left;white-space:normal;min-width:150px}
+  .report-total{font-weight:800;background:#f8fafc}
+  .backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .empty-msg{padding:40px 16px;text-align:center;color:var(--muted);font-size:.9rem}
+  .info-banner{padding:10px 12px;background:var(--primary-soft);border-radius:8px;
+    font-size:.8rem;color:var(--primary);line-height:1.4;margin-top:12px}
+  .new-badge{display:inline-block;font-size:.7rem;font-weight:700;
+    padding:2px 8px;border-radius:999px;background:#fef3c7;color:#d97706;margin-left:6px}
+
+  @media (max-width:420px){
+    .action-btn{font-size:.72rem}
+    .action-btn .ico{font-size:1rem}
+    .st-btn{font-size:.75rem;padding:9px 2px}
+    .modal{max-height:92vh}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+
+<div id="storageAlert" style="display:none;" class="storage-alert"></div>
+
+<header>
+  <div class="header-top">
+    <div class="title-block">
+      <h1 id="classTitle">Chargement…</h1>
+      <p>Lycée Mikolongo • <span id="studentCount">0</span> Élèves<span id="newSessionBadge"></span></p>
+    </div>
+    <div class="session-controls">
+      <select id="classSelect" aria-label="Classe">
+        <option value="6E-M1">6ème M1</option>
+        <option value="6E-M2">6ème M2</option>
+        <option value="3E-M1">3ème M1</option>
+        <option value="3E-M2">3ème M2</option>
+        <option value="1ERE-S1">1ère S1</option>
+        <option value="1ERE-S2">1ère S2</option>
+        <option value="TLE-A1C">Tle A1C</option>
+      </select>
+      <select id="sessionSelect" aria-label="Numéro de séance">
+        <option value="J1">J1</option><option value="J2">J2</option>
+        <option value="J3">J3</option><option value="J4">J4</option>
+        <option value="J5">J5</option><option value="J6">J6</option>
+        <option value="J7">J7</option><option value="J8">J8</option>
+        <option value="J9">J9</option><option value="J10">J10</option>
+        <option value="J11">J11</option><option value="J12">J12</option>
+        <option value="J13">J13</option><option value="J14">J14</option>
+        <option value="J15">J15</option><option value="J16">J16</option>
+        <option value="J17">J17</option><option value="J18">J18</option>
+        <option value="J19">J19</option><option value="J20">J20</option>
+      </select>
+      <input type="date" id="dateInput" aria-label="Date du cours">
+    </div>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-item"><span class="stat-val" id="countP">0</span>Présents (P)</div>
+    <div class="stat-item"><span class="stat-val" id="countA">0</span>Absents (A)</div>
+    <div class="stat-item"><span class="stat-val" id="countAJ">0</span>Excusés (AJ)</div>
+    <div class="stat-item"><span class="stat-val" id="countR">0</span>Retards (R)</div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="search-row">
+    <input type="search" id="searchInput" class="search-input"
+           placeholder="Rechercher un élève ou N°...">
+    <button class="btn-quick" onclick="markAllPresent()">✓ Tous</button>
+    <button class="btn-icon" onclick="openSessionsList()"
+            title="Toutes les séances enregistrées" aria-label="Séances">📅</button>
+    <button class="btn-icon" onclick="openManage()"
+            title="Gérer les élèves de la classe" aria-label="Gérer la classe">⚙️</button>
+    <button class="btn-icon" onclick="openQuarterReport()" title="Bilan trimestriel" aria-label="Bilan trimestriel">📊</button>
+    <button class="btn-icon" onclick="openBackupModal()" title="Sauvegarde et restauration" aria-label="Sauvegarde">💾</button>
+  </div>
+  <div class="filter-pills" id="filterPills">
+    <button class="pill active" data-filter="ALL">Tous (<span id="filterCount">0</span>)</button>
+    <button class="pill" data-filter="UNMARKED">Non marqués</button>
+    <button class="pill" data-filter="A">Absents (A)</button>
+    <button class="pill" data-filter="AJ">Excusés (AJ)</button>
+    <button class="pill" data-filter="R">Retards (R)</button>
+    <button class="pill" data-filter="P">Présents (P)</button>
+  </div>
+</div>
+
+<main class="student-list" id="studentList"></main>
+
+<div class="bottom-bar">
+  <button class="action-btn btn-cahier" id="btnCahier" onclick="openCahier()">
+    <span class="ico">📖</span><span>Cahier</span>
+  </button>
+  <button class="action-btn btn-summary" onclick="openSummary()">
+    <span class="ico">📋</span><span>Bilan</span>
+  </button>
+  <button class="action-btn btn-export" onclick="exportCSV()">
+    <span class="ico">📥</span><span>Export</span>
+  </button>
+  <button class="action-btn btn-reset" onclick="resetSession()">
+    <span class="ico">↺</span><span>Vider</span>
+  </button>
+</div>
+
+<!-- MODAL : LISTE DES SÉANCES ENREGISTRÉES -->
+<div class="modal-backdrop" id="sessionsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <strong>📅 Séances enregistrées — <span id="sessionsClassLabel"></span></strong>
+      <button class="modal-close" onclick="closeModal('sessionsModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:.82rem;color:var(--muted);margin-bottom:8px;">
+        Chaque date est une séance indépendante. Cliquez sur une séance pour la consulter ou la modifier.
+      </p>
+      <div id="sessionsList" class="sessions-list"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="action-btn btn-summary"
+              style="flex:1;flex-direction:row;min-height:auto;padding:11px;font-size:.8rem;"
+              onclick="createNewSession()">➕ Nouvelle séance (aujourd'hui)</button>
+      <button class="action-btn"
+              style="flex:1;flex-direction:row;min-height:auto;padding:11px;font-size:.8rem;background:var(--bg);color:var(--text);border:1px solid var(--border);"
+              onclick="closeModal('sessionsModal')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL : BILAN -->
+<div class="modal-backdrop" id="summaryModal">
+  <div class="modal">
+    <div class="modal-header">
+      <strong>Bilan de l'appel</strong>
+      <button class="modal-close" onclick="closeModal('summaryModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:8px;color:var(--muted);font-size:.82rem;">
+        <strong>Aperçu — Séance <span id="summarySessionLabel"></span> du
+        <span id="summaryDateLabel"></span> :</strong>
+      </p>
+      <textarea id="summaryTextarea" class="summary-text" readonly></textarea>
+      <p class="info-banner">
+        💡 Les boutons <strong>Word</strong> et <strong>PDF</strong> téléchargent le récapitulatif de
+        <strong>toutes les séances d'appel remplies</strong> pour cette classe.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="action-btn btn-summary"
+              style="flex:1;flex-direction:row;min-height:auto;padding:11px;font-size:.8rem;"
+              onclick="copySummary()">📋 Copier</button>
+      <button class="action-btn"
+              style="flex:1;flex-direction:row;min-height:auto;padding:11px;font-size:.8rem;background:#0f766e;color:#fff;"
+              onclick="downloadBilanWord()">📝 Word</button>
+      <button class="action-btn"
+              style="flex:1;flex-direction:row;min-height:auto;padding:11px;font-size:.8rem;background:#dc2626;color:#fff;"
+              onclick="downloadBilanPDF()">📄 PDF</button>
+      <button class="action-btn"
+              style="flex:0 0 100%;flex-direction:row;min-height:auto;padding:10px;font-size:.8rem;background:var(--bg);color:var(--text);border:1px solid var(--border);"
+              onclick="closeModal('summaryModal')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL : GÉRER LA CLASSE -->
+<div class="modal-backdrop" id="manageModal">
+  <div class="modal">
+    <div class="modal-header">
+      <strong>Gérer la classe <span id="manageClassLabel"></span></strong>
+      <button class="modal-close" onclick="closeModal('manageModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="section-title">➕ Ajouter un élève</div>
+      <div class="field">
+        <input type="text" id="newName" placeholder="Nom et prénoms de l'élève" maxlength="80">
+      </div>
+      <div class="field" style="display:flex;gap:8px;">
+        <select id="newSex" style="flex:0 0 100px;">
+          <option value="F">Féminin</option>
+          <option value="M">Masculin</option>
+        </select>
+        <button class="btn-quick" style="flex:1;font-size:.85rem;" onclick="addStudent()">
+          Ajouter à la classe
+        </button>
+      </div>
+      <p style="font-size:.78rem;color:var(--muted);margin-bottom:12px;
+                padding:8px 10px;background:var(--bg);border-radius:6px;">
+        💡 L'élève sera inséré automatiquement à sa place alphabétique.
+      </p>
+      <div class="section-title">
+        👥 Élèves inscrits (<span id="manageCount">0</span>)
+      </div>
+      <div id="manageList" class="manage-list"></div>
+      <div id="removedInfo" style="display:none;margin-top:12px;">
+        <button class="btn-quick" style="width:100%;font-size:.85rem;"
+                onclick="restoreAllRemoved()">
+          ↻ Restaurer <span id="removedCount">0</span> élève(s) supprimé(s)
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL : BILAN TRIMESTRIEL PAR ÉLÈVE -->
+<div class="modal-backdrop" id="quarterModal">
+  <div class="modal" style="max-width:760px">
+    <div class="modal-header">
+      <strong>📊 Bilan trimestriel — <span id="quarterClassLabel"></span></strong>
+      <button class="modal-close" onclick="closeModal('quarterModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="report-controls">
+        <div class="field"><label for="quarterLabel">Trimestre</label>
+          <select id="quarterLabel"><option>1er trimestre</option><option>2e trimestre</option><option>3e trimestre</option></select>
+        </div>
+        <div class="field"><label for="quarterFrom">Du</label><input type="date" id="quarterFrom"></div>
+        <div class="field"><label for="quarterTo">Au</label><input type="date" id="quarterTo"></div>
+      </div>
+      <p id="quarterMeta" style="font-size:.78rem;color:var(--muted);margin:0 0 10px"></p>
+      <div id="quarterReportTable" class="report-table-wrap"></div>
+      <p class="info-banner">P = présence · AJ = absence justifiée · A = absence non justifiée · R = retard. Seules les séances avec un statut enregistré sont comptabilisées.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="action-btn btn-export" style="flex:1;flex-direction:row;min-height:auto" onclick="exportQuarterCSV()">📥 Exporter le bilan CSV</button>
+      <button class="action-btn" style="flex:1;flex-direction:row;min-height:auto;background:var(--bg);color:var(--text);border:1px solid var(--border)" onclick="closeModal('quarterModal')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL : SAUVEGARDE / RESTAURATION -->
+<div class="modal-backdrop" id="backupModal">
+  <div class="modal">
+    <div class="modal-header">
+      <strong>💾 Sauvegarde complète des données</strong>
+      <button class="modal-close" onclick="closeModal('backupModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:12px">La sauvegarde contient toutes les classes, toutes les dates, les présences, absences, retards, motifs, cahiers de texte et modifications de listes d'élèves.</p>
+      <div class="backup-actions">
+        <button class="action-btn btn-export" style="flex-direction:row;min-height:48px" onclick="exportFullBackup()">⬇️ Télécharger la sauvegarde</button>
+        <button class="action-btn btn-summary" style="flex-direction:row;min-height:48px" onclick="document.getElementById('backupFileInput').click()">⬆️ Restaurer une sauvegarde</button>
+      </div>
+      <input id="backupFileInput" type="file" accept="application/json,.json" style="display:none" onchange="restoreFullBackup(event)">
+      <p class="info-banner"><strong>Utilisation sans installation :</strong> vous pouvez ouvrir directement le fichier HTML, même sans Internet. Les modifications sont enregistrées dans le stockage du navigateur sur cet appareil. Pour conserver une copie indépendante du navigateur, cliquez sur « Télécharger la sauvegarde » : le fichier JSON contient toutes les données et pourra être restauré plus tard. Faites cette sauvegarde régulièrement, surtout avant de déplacer ou supprimer le fichier HTML.</p>
+      <p class="info-banner">La restauration remplace les données actuellement présentes sur cet appareil. Gardez toujours une copie de sécurité avant de restaurer.</p>
+      <p id="backupInfo" style="font-size:.78rem;color:var(--muted);margin-top:10px"></p>
+    </div>
+    <div class="modal-footer"><button class="action-btn" style="width:100%;flex-direction:row;min-height:auto;background:var(--bg);color:var(--text);border:1px solid var(--border)" onclick="closeModal('backupModal')">Fermer</button></div>
+  </div>
+</div>
+
+<!-- MODAL : CAHIER DE TEXTE -->
+<div class="modal-backdrop" id="cahierModal">
+  <div class="modal">
+    <div class="modal-header">
+      <strong>📖 Cahier de texte — <span id="cahierMeta"></span></strong>
+      <button class="modal-close" onclick="closeModal('cahierModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="cahier-date">
+        <span class="cahier-date-label">📅 Date du cours</span>
+        <span class="cahier-date-value" id="cahierDateDisplay">—</span>
+      </div>
+      <div class="cahier-field">
+        <label for="cahierObjectif">🎯 Objectif du cours</label>
+        <textarea id="cahierObjectif" rows="2"
+          placeholder="Ex : Comprendre le prétérit simple, étudier un texte sur l'environnement…"
+          oninput="onCahierChange()"></textarea>
+      </div>
+      <div class="cahier-field">
+        <label>🧩 Activités réalisées</label>
+        <div class="activities-grid">
+          <label class="act-check">
+            <input type="checkbox" id="actLecture" onchange="onCahierChange()">
+            <span>Lecture / Compréhension orale</span>
+          </label>
+          <label class="act-check">
+            <input type="checkbox" id="actGrammaire" onchange="onCahierChange()">
+            <span>Exercices de grammaire</span>
+          </label>
+          <label class="act-check">
+            <input type="checkbox" id="actExpression" onchange="onCahierChange()">
+            <span>Expression écrite / orale</span>
+          </label>
+          <label class="act-check">
+            <input type="checkbox" id="actGroupe" onchange="onCahierChange()">
+            <span>Travail en groupe</span>
+          </label>
+        </div>
+      </div>
+      <div class="cahier-field">
+        <label for="cahierLecons">📚 Leçon ou notions vues</label>
+        <textarea id="cahierLecons" rows="3"
+          placeholder="Vocabulaire, règles de grammaire, structures de phrases…"
+          oninput="onCahierChange()"></textarea>
+      </div>
+      <div class="cahier-field">
+        <label for="cahierDevoirs">📝 Devoirs à faire</label>
+        <textarea id="cahierDevoirs" rows="2"
+          placeholder="Exercices, rédaction, révisions, documents à apporter…"
+          oninput="onCahierChange()"></textarea>
+      </div>
+      <div class="cahier-field">
+        <label for="cahierDocuments">📎 Documents utilisés</label>
+        <textarea id="cahierDocuments" rows="2"
+          placeholder="Pages du manuel, fiches, vidéos, textes…"
+          oninput="onCahierChange()"></textarea>
+      </div>
+      <p style="font-size:.75rem;color:var(--muted);margin-top:8px;">
+        💾 Sauvegarde automatique. Dernière modification : <span id="cahierSaved">—</span>
+      </p>
+      <p class="info-banner">
+        💡 Les exports <strong>Word</strong> et <strong>PDF</strong> contiennent
+        <strong>toutes les séances remplies</strong> de cette classe.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="action-btn btn-cahier"
+              style="flex:1;flex-direction:row;min-height:auto;padding:11px;font-size:.8rem;"
+              onclick="downloadCahierWord()">📝 Word</button>
+      <button class="action-btn"
+              style="flex:1;flex-direction:row;min-height:auto;padding:11px;font-size:.8rem;background:#dc2626;color:#fff;"
+              onclick="downloadCahierPDF()">📄 PDF</button>
+      <button class="action-btn"
+              style="flex:1;flex-direction:row;min-height:auto;padding:11px;font-size:.8rem;background:var(--bg);color:var(--text);border:1px solid var(--border);"
+              onclick="closeModal('cahierModal')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   PWA
+   ===================================================================== */
+(function setupPWA(){
+  const iconSvg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <rect fill="#1e3a8a" width="512" height="512" rx="88"/>
+    <path d="M 128 210 L 225 305 L 400 130" stroke="#ffffff" stroke-width="52" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="120" y="360" width="272" height="46" rx="23" fill="#ffffff" opacity="0.92"/>
+    <rect x="180" y="430" width="152" height="46" rx="23" fill="#ffffff" opacity="0.55"/></svg>`;
+  const iconUri="data:image/svg+xml,"+encodeURIComponent(iconSvg);
+  const fav=document.createElement("link");fav.rel="icon";fav.type="image/svg+xml";fav.href=iconUri;document.head.appendChild(fav);
+  if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){
+    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>{
+      console.warn("[Appel] Service worker non installé:",err);
+      const el=document.getElementById("storageAlert");
+      if(el){el.style.display="block";el.innerHTML="<strong>⚠️ Mode hors connexion non activé</strong>Ouvrez l'application depuis son adresse HTTPS et rechargez-la pour activer l'installation et le fonctionnement hors connexion.";}
+    }));
+  }
+})();
+
+/* =====================================================================
+   DONNÉES DES CLASSES
+   ===================================================================== */
+const CLASS_DATA = {
+"1ERE-S1":[
+ {id:1,name:"AGAYA WORA ANDJOGO Marilyn Dahlia",sex:"F"},{id:2,name:"AGNEGUILET Cathérine Destinée Clincy",sex:"F"},
+ {id:3,name:"ALLANSI Evrard Pelvis",sex:"M"},{id:4,name:"ANGOUBA - NDZABA Dorcas",sex:"F"},
+ {id:5,name:"ANTSOULOU - BOUKOKA Antony Alex",sex:"M"},{id:6,name:"ASSOUMOU MBOMEYO Paul Emmanuel",sex:"M"},
+ {id:7,name:"BAH AISSATOU TOUPPE -",sex:"F"},{id:8,name:"DOUMBIA-ABOUBACAR Sidiki",sex:"M"},
+ {id:9,name:"EFOUTAME NDONG Noé Marie Céline",sex:"F"},{id:10,name:"GNARE MBEGHA Rose Desiree",sex:"F"},
+ {id:11,name:"ININGOUE MENGUE Athena",sex:"F"},{id:12,name:"ITOU CHIDIEBELE ODIRIH Emos Wen Joshua",sex:"M"},
+ {id:13,name:"KAMDOUM YOUTA Pascale Germiole",sex:"F"},{id:14,name:"KOUSSOU SEMKPO Rebecca",sex:"F"},
+ {id:15,name:"KPEKPASSE IDRISSOU Sina Ridwan",sex:"M"},{id:16,name:"KUMBA ANGOUE Christopher Alexandre",sex:"M"},
+ {id:17,name:"LEMBLIN Patricia Esther",sex:"F"},{id:18,name:"LUZOLO DIA MOYO Josué Dan",sex:"M"},
+ {id:19,name:"MANGADI MANGADI Helian Darci",sex:"M"},{id:20,name:"MBENG ANDEA Jean Bread Coeurtys",sex:"M"},
+ {id:21,name:"MBENGTEGUE BE Ecclesia Joinnelle Christie",sex:"F"},{id:22,name:"MBINDI INDENGUELA Mexant Moise",sex:"M"},
+ {id:23,name:"MEMVOLA MOUSSAVOU Lyndsay Gabrielle",sex:"F"},{id:24,name:"MENGUE ME NGUEMA Faith Christ-Elysée",sex:"F"},
+ {id:25,name:"MENIE MENIE Laurianne",sex:"F"},{id:26,name:"MEZUI NGUEMA Christ Pharel",sex:"M"},
+ {id:27,name:"MILENDZI NDJOKOU Eiana Gabrielle",sex:"F"},{id:28,name:"MINKOUE MI NGUEMA Carélia Rania",sex:"F"},
+ {id:29,name:"MINTSA BIDZO Otnhiel",sex:"M"},{id:30,name:"MOUBELE MOUBELE Pierre-Exaucé Désiré",sex:"M"},
+ {id:31,name:"MOUISSOU Esther Elisa Estimée",sex:"F"},{id:32,name:"MOUKOGHO NGUESSEU Lud Bilal",sex:"M"},
+ {id:33,name:"MOULENGA ANYASODOR Samuel Ezechiel",sex:"M"},{id:34,name:"MOUNA MOUAYA Léo Emmanuel",sex:"M"},
+ {id:35,name:"MOUNDOUNGA Sarah Grace Julia",sex:"F"},{id:36,name:"NGUEMA MBOME François - Barry",sex:"M"},
+ {id:37,name:"NIAMBI Luce Ashanty",sex:"F"},{id:38,name:"NTOLO NDONG Serena",sex:"F"},
+ {id:39,name:"OKOME MBA Maria-Grace-Divine",sex:"F"},{id:40,name:"OSSAGHA MANBANDI Darly Miguel",sex:"M"},
+ {id:41,name:"OSSAMY MOUSSOUNDA Cyrielle Oceane",sex:"F"},{id:42,name:"POATY MAUN Glacia Hasna",sex:"F"},
+ {id:43,name:"SAFIRE KIOUMBOU KOUAMBA -",sex:"F"},{id:44,name:"TCHAGOUNI Salihou",sex:"M"},
+ {id:45,name:"UCHEGO John",sex:"M"},{id:46,name:"VOUA SIMANGOYE Kérène Cecilia",sex:"F"}
+],
+"1ERE-S2":[
+ {id:1,name:"ANNE-MARIE BLOUKOUTOU -",sex:"F"},{id:2,name:"ASSO NGUEMA Amicia Mélina",sex:"F"},
+ {id:3,name:"BOMA VOUNDOULOU Patricia Roselia (003)",sex:"F"},{id:4,name:"BOMA VOUNDOULOU Patricia Roselia (004)",sex:"F"},
+ {id:5,name:"DEZE KENGUE Jade Yelena",sex:"F"},{id:6,name:"DIALLO Soumeya",sex:"F"},
+ {id:7,name:"DOUMBENENY YALLY Jean Rabby",sex:"M"},{id:8,name:"EDOU METOGO Betty Johanelle Evodie",sex:"F"},
+ {id:9,name:"ELLA MVE Arisse Evrad",sex:"M"},{id:10,name:"EMVO OBAME Jean-Noé",sex:"M"},
+ {id:11,name:"EYI MENIE Christlin Aimé de Josué",sex:"M"},{id:12,name:"Erlandia Coelho Nazare",sex:"F"},
+ {id:13,name:"FONGANG AZANUI Brayan",sex:"M"},{id:14,name:"GAZA Abdel Bary",sex:"M"},
+ {id:15,name:"IKABANGA Robert Gabriel",sex:"M"},{id:16,name:"ISSAIE EKOBO TIVINDO - (013)",sex:"M"},
+ {id:17,name:"ISSAIE EKOBO TIVINDO - (014)",sex:"M"},{id:18,name:"ITOUKA YEYET Lilian Lazard",sex:"M"},
+ {id:19,name:"KOMBET MOULOUNGUI LETEMBET Seydinal",sex:"M"},{id:20,name:"KONARE Njamal",sex:"M"},
+ {id:21,name:"KOUMBA DIVOUNGUI TSEIYI Andercia Jade",sex:"F"},{id:22,name:"LEBAKE LOUNGUILA Debora Mariam",sex:"F"},
+ {id:23,name:"MAVOUNGOU NGALA Bercy Lachuana",sex:"F"},{id:24,name:"MENDO M'OBIANG Gloireine Larissa",sex:"F"},
+ {id:25,name:"MENGUE MOUSSOUNDA Andrea",sex:"F"},{id:26,name:"MEZUI ABESSOLO Darnel Stan",sex:"M"},
+ {id:27,name:"MOMBO Nouria Kay Cristal",sex:"F"},{id:28,name:"MONDJO Danielle Princillia Lévi",sex:"F"},
+ {id:29,name:"MOUITY Arnaud",sex:"M"},{id:30,name:"MOUSSAVOU NDAMBOT MBOUMBA Chimene Cloire Divine",sex:"F"},
+ {id:31,name:"MOUSSONGA NANTOY Rebecca Peace",sex:"F"},{id:32,name:"NFONO NDONG Anne Esthere",sex:"F"},
+ {id:33,name:"NGOUA LETSINA Isaac",sex:"M"},{id:34,name:"NGOUABO MBOMDA Edmond",sex:"M"},
+ {id:35,name:"NGOULOU AKAKPO Zoe Exauce",sex:"F"},{id:36,name:"NKOGHE BIVEGHE Joseph Ali Junior",sex:"M"},
+ {id:37,name:"NNANG MEGNE Army Lebince",sex:"F"},{id:38,name:"NTSAME ONDO Sara Fisquette",sex:"F"},
+ {id:39,name:"NZAHOU MBOUMBA Junior",sex:"M"},{id:40,name:"OBAMBA RELIWA Jean-Claude-Abel",sex:"M"},
+ {id:41,name:"OKOUMOU EKANI Stephanie",sex:"F"},{id:42,name:"ONDENO Franley Junior",sex:"M"},
+ {id:43,name:"OSSONGO LEMBOMO Aide Ange Bineta",sex:"F"},{id:44,name:"PAMBAULT PAMBO Goël Aloës Kenos",sex:"M"},
+ {id:45,name:"PEPIN YVANNE HARLEY MAMAS -",sex:"F"},{id:46,name:"SARA DANIELLE TAVARES MORENO -",sex:"F"},
+ {id:47,name:"SEGHA NDONG Annie Margie",sex:"F"},{id:48,name:"SEKI NZENGUI Pierre Lambert",sex:"M"},
+ {id:49,name:"SOBO BAKOUANDJA Dannys Merold",sex:"M"}
+],
+"3E-M1":[
+ {id:1,name:"ABOME ESSONO Elwine Edouarda",sex:"F"},{id:2,name:"AGAYA-WORA OGANDAGA Alvine-Clotildas",sex:"F"},
+ {id:3,name:"ANGUE ANZELE Aloïsia Pascalemorane",sex:"F"},{id:4,name:"ANGUE ONDO Micheline Eumienne",sex:"F"},
+ {id:5,name:"AYINGONE ANYANWOU Godwin Amara Ashelen Christobelle",sex:"M"},{id:6,name:"AYINGONE BIBEY Amaëlla",sex:"F"},
+ {id:7,name:"BAGNIMA Eyina Christina Malia",sex:"F"},{id:8,name:"BANGAGNE Nafissatou",sex:"F"},
+ {id:9,name:"BANSE Rafiatou",sex:"F"},{id:10,name:"BILOGHA NGOTA Lyna Grace Creole",sex:"F"},
+ {id:11,name:"BIYEGOU NDUMBEKI Bernicia",sex:"F"},{id:12,name:"BOUKOUOU NDZIENGUI Franziska Kindra",sex:"F"},
+ {id:13,name:"BOULINGUI Kelis Othniel",sex:"F"},{id:14,name:"CAMARA Aminata",sex:"F"},
+ {id:15,name:"CARMEL-LAS LOBATA DE SOUSA Nascimento...",sex:"M"},{id:16,name:"DINZAMBOU DIANGA Joëlle Patrick Irmela",sex:"F"},
+ {id:17,name:"EBOLO AKENDENGUE Pierre Lamine",sex:"M"},{id:18,name:"ESSONO KYAH Divine Constantine",sex:"F"},
+ {id:19,name:"EYANG ABESSOLO Guenha Ruth Abigaëlle",sex:"F"},{id:20,name:"EYANG MIHO Gabrielle Azelle Hulde",sex:"F"},
+ {id:21,name:"FANGA MBOUROUNDA Anastasie Kadi Pauline",sex:"F"},{id:22,name:"GNAMBO BIVEGHE Noé-Ryan-Alexandre",sex:"M"},
+ {id:23,name:"HOUEFA Andréo",sex:"M"},{id:24,name:"HYTU-SORO Alima Ferry",sex:"F"},
+ {id:25,name:"IKOUYOU LIZONZO Christ Jefferson",sex:"M"},{id:26,name:"ININGOUE Seiya",sex:"F"},
+ {id:27,name:"IVENDA BENDJE Aimée Hugues",sex:"M"},{id:28,name:"KAMISSOKO Malle",sex:"F"},
+ {id:29,name:"KANDJA WANDJAGOYE Reine-Esther Wilcia",sex:"F"},{id:30,name:"KANGA SAMBARE Nadiatou Brenda",sex:"F"},
+ {id:31,name:"KODÉGUI Afefa Esther",sex:"F"},{id:32,name:"KOUBEMBA SILAHO Annie Sainte-Claire Carel",sex:"F"},
+ {id:33,name:"KOUKOUI AFFI Jolly Yasmine",sex:"F"},{id:34,name:"KUFFOUR Christ Oséi",sex:"M"},
+ {id:35,name:"LAMOUROU Koné",sex:"M"},{id:36,name:"MAGANGA KOUMBA Thérésa Orlyne",sex:"F"},
+ {id:37,name:"MANGA AKATA Cheristelle Joanna",sex:"F"},{id:38,name:"MASSALA MOUCKELI Amour",sex:"F"},
+ {id:39,name:"MBADINGA Ruth Caresse",sex:"F"},{id:40,name:"MBANG SALBRE Awa Ruth Espoir",sex:"F"},
+ {id:41,name:"MBOUMBA MBOUMBA Bangelier",sex:"M"},{id:42,name:"MEDJO NZE Jean-Marc Antoine",sex:"M"},
+ {id:43,name:"MINKO ARSÈNE Job-Esdras",sex:"M"},{id:44,name:"MOGOUA YEKE Anaëlle",sex:"F"},
+ {id:45,name:"MOUPINDA Laudes Théa Aurelia",sex:"F"},{id:46,name:"MOUTSINGA MOUSSOUNDA Yria-Kaïly Florence",sex:"F"},
+ {id:47,name:"MOUTYZOA BOTSENGOU Reine Rodrely",sex:"F"},{id:48,name:"NDJABOUENGA MBEM Faustin Johson",sex:"M"},
+ {id:49,name:"NDJIMBOU ANDJOUA Daniella Gerielle",sex:"F"},{id:50,name:"NDOUME NDOME Prince Parker",sex:"M"},
+ {id:51,name:"NGONGHA MOUDZIKOU Rivesca Sephora",sex:"F"},{id:52,name:"NGOUONIMBA Esther Georgine",sex:"F"},
+ {id:53,name:"NGUEMA IBRAHIM Aminou",sex:"M"},{id:54,name:"NKOMBE Yoda Nelson Daniel",sex:"M"},
+ {id:55,name:"NKOULOU YOMBI Oli Davy Gikel",sex:"M"},{id:56,name:"NWACHUKWU Winner Chinetugo Dominic",sex:"M"},
+ {id:57,name:"OBIANG MAKITA CHALOME",sex:"M"},{id:58,name:"OBIANG OBIANG MANGOMBI David",sex:"M"},
+ {id:59,name:"OLANGA ZANG Rickley Jeremy",sex:"M"},{id:60,name:"ONDJAGAMBELA MOUSSAVOU Christopher",sex:"M"},
+ {id:61,name:"ONDO Bazile Emmanuel",sex:"M"},{id:62,name:"ONDZAGHE TCHORERE Ruben's",sex:"M"},
+ {id:63,name:"ONONO Basile",sex:"M"},{id:64,name:"OYANE OBIANG Emilie Fanelle",sex:"F"},
+ {id:65,name:"PAMBO KOUMBA Prism William",sex:"M"},{id:66,name:"SOSSOUVI Prince",sex:"M"},
+ {id:67,name:"SOUA Moïse",sex:"M"},{id:68,name:"TSOBOU MBADINGA Panguini Dorine Paryss Corretta",sex:"F"},
+ {id:69,name:"YAMSI TIEULIEU Ange Marie",sex:"F"}
+],
+"3E-M2":[
+ {id:1,name:"ABDOU YAYA Bassitou",sex:"F"},{id:2,name:"ADIWA Sephora",sex:"F"},
+ {id:3,name:"ASSOUMOU MVE Patrick Junior",sex:"M"},{id:4,name:"ATIKPO Yawa Edith",sex:"F"},
+ {id:5,name:"BATCHELLY Rebecca Princesse",sex:"F"},{id:6,name:"BEHOLI Nicole Nuria",sex:"F"},
+ {id:7,name:"BELO'O BE ZOGO Marcelline Gloire",sex:"F"},{id:8,name:"BILOGHA NGOTA Lyna-Grace-Créolle",sex:"F"},
+ {id:9,name:"BILOGHO MINDZE SIMA Grâce",sex:"F"},{id:10,name:"BIYONGOU MOUMBEKI Bernicia",sex:"F"},
+ {id:11,name:"BOUROBOU DIAO Abdoul Isaac",sex:"M"},{id:12,name:"BOUSSOUGOU NFENE Davy Philémon",sex:"M"},
+ {id:13,name:"DIAMEDE MALEKOU Chrislene Jonella",sex:"F"},{id:14,name:"DIKI RAMBA Yann Wadrel",sex:"M"},
+ {id:15,name:"ENGANDJA OPAH Ruben Laugan",sex:"M"},{id:16,name:"ESSOUNOUGOU Perlah",sex:"F"},
+ {id:17,name:"EUGYDIUSH Elvin Simon Joy",sex:"M"},{id:18,name:"EYANG KOUMBA Anne Pascale Laura",sex:"F"},
+ {id:19,name:"GNOMBI BOUPENDZA Briyana Esther",sex:"F"},{id:20,name:"HEMALEMBOLO LUNTALA Prodiges Dorcas",sex:"F"},
+ {id:21,name:"HOUANSOU HOUANYE LOUBA Dagroya Nathanaelle",sex:"F"},{id:22,name:"HOUEFA Andrea",sex:"F"},
+ {id:23,name:"ILBOUDO Simon Pierre",sex:"M"},{id:24,name:"ININGOUÉ Seiva",sex:"F"},
+ {id:25,name:"KEKA Guy Samir",sex:"M"},{id:26,name:"KELENGUE MOUBEMBA Astride Charmelle",sex:"F"},
+ {id:27,name:"KENGUE BOUNDZANGA Nellia",sex:"F"},{id:28,name:"KOUMBA BOUBALA Ruthia Shelly Joélie",sex:"F"},
+ {id:29,name:"LEBAMA KAMAMBOU Brihanna Joriffa",sex:"F"},{id:30,name:"LEKINAYOSSI Michelina Milca",sex:"F"},
+ {id:31,name:"LEMAMBOT WORA Nathan Denzel",sex:"M"},{id:32,name:"LETSINA Ruth Gloria Myriadelle",sex:"F"},
+ {id:33,name:"LEWAGA Christia Rosy",sex:"F"},{id:34,name:"MADEBE Patrick Denis",sex:"M"},
+ {id:35,name:"MAKOUNDI IFEANY Steeven",sex:"M"},{id:36,name:"MAPALOU BIYOGO Marie Marcelle Emérode",sex:"F"},
+ {id:37,name:"MASSENGUE BISSOUE Rubis Zoé Wisdom",sex:"F"},{id:38,name:"MASSIKA MOUELE Sarha-Miryam",sex:"F"},
+ {id:39,name:"MAYOKO MABIKA Daniela Reveline",sex:"F"},{id:40,name:"MBA Samuel",sex:"M"},
+ {id:41,name:"MBOUMBA Mireille Sylviane",sex:"F"},{id:42,name:"MBOUMBA MOUSSIROU Astrid Denysia Iris Julie",sex:"F"},
+ {id:43,name:"MEDJO Jean-Marc Antoine",sex:"M"},{id:44,name:"MEDZEGUE BADJINA Sarah",sex:"F"},
+ {id:45,name:"MEYE Maxime Solange",sex:"F"},{id:46,name:"MINTO ALLOGO Morchelle Adèle",sex:"F"},
+ {id:47,name:"MITOGHE AVOME Rose-Marie Esther",sex:"F"},{id:48,name:"MIZEDIO YEGO Mon David",sex:"M"},
+ {id:49,name:"MOCTAR Noé Roger",sex:"M"},{id:50,name:"MOMBO-MOMBO Divine-Ruth-Frisie",sex:"F"},
+ {id:51,name:"MOUGNEGUE DINO Emmanuelle Octavie",sex:"F"},{id:52,name:"MOUNIANGUI Jean Claude",sex:"M"},
+ {id:53,name:"MOUSSAMBA NDZOUMINI Bon-Eric",sex:"M"},{id:54,name:"MOUSSELIKI MBOUISSOU Dalvin",sex:"M"},
+ {id:55,name:"N'NEGUE NDONG Kenza Nok",sex:"F"},{id:56,name:"NDOUME Prince Parker",sex:"M"},
+ {id:57,name:"NGOYE MATSEMBA Ray Wilking",sex:"M"},{id:58,name:"NGUEMBI NGUEMBI Sarah D'herlene",sex:"F"},
+ {id:59,name:"NTOTOME NZE Nehemie Lewis",sex:"M"},{id:60,name:"OBIANG ASSOUMOU Marlone Stéphane",sex:"M"},
+ {id:61,name:"OGANDA Emmanuel",sex:"M"},{id:62,name:"OKEMBA Christelle",sex:"F"},
+ {id:63,name:"ONANGA MPAMAH Wisdom",sex:"M"},{id:64,name:"ONDJANGA MBELA MOUSSAVOU Jean Yves Christopher",sex:"M"},
+ {id:65,name:"ONGUELE Rossina Océane",sex:"F"},{id:66,name:"PANGOU-NDOMBI Joyce Hermence",sex:"F"},
+ {id:67,name:"RAIVIRE NGOMA Lys Des Champs Orhéma Hernandez",sex:"F"},{id:68,name:"TCHÉGNON Reine",sex:"F"},
+ {id:69,name:"VINGA KIKORICH Kimberlly Rosine Divine",sex:"F"},{id:70,name:"YOVO René Pierre",sex:"M"},
+ {id:71,name:"ZALEBE MBOLO Carla-Peguy",sex:"F"}
+],
+"6E-M1":[
+ {id:1,name:"ADA MBA Raïssa Ruth Flora",sex:"F"},{id:2,name:"ANDOUCKA Robert Elie - Paul",sex:"M"},
+ {id:3,name:"CISSOKO Assita",sex:"F"},{id:4,name:"FEUGANG Arnold Noah",sex:"M"},
+ {id:5,name:"GIANELLO NGUIMBI Arthur",sex:"M"},{id:6,name:"GUIGNANGA NGOMA Elizabeth",sex:"F"},
+ {id:7,name:"ILBOUDO Daniel",sex:"M"},{id:8,name:"KABORE Hanane",sex:"F"},
+ {id:9,name:"KOM André",sex:"M"},{id:10,name:"KOMBA MOUISSI Lindsey Esther",sex:"F"},
+ {id:11,name:"KOUMBA MOUSSAVOU Uriel Aubérick",sex:"M"},{id:12,name:"LATHA NTOUCH BIYOGHO Orcinthe Asher",sex:"M"},
+ {id:13,name:"LEMBOMA BONGO Ezéchiel Yendrick",sex:"M"},{id:14,name:"LEPENDA Delice Rosenaelle",sex:"F"},
+ {id:15,name:"LETOUNDJI Mayillis Marie Aurelya",sex:"F"},{id:16,name:"MAGAMANA ADA Colombe Frédérique",sex:"F"},
+ {id:17,name:"MALONDA Anna Laura",sex:"F"},{id:18,name:"MANGOUAGNA Lucia Nina Yohane",sex:"F"},
+ {id:19,name:"MAPOURE Mohamet Heroudine",sex:"M"},{id:20,name:"MBA NDONG Nathan",sex:"M"},
+ {id:21,name:"MENGUE MEKOUNDE Louise Milka",sex:"F"},{id:22,name:"MOUGOULA MOUSSOUNDA Aria Key Anne Félicité",sex:"F"},
+ {id:23,name:"NGAVET MAMBONGO Nehemie Gaston Harrick",sex:"M"},{id:24,name:"NTOUTOUME NGUEMA Mégane Marie Divina",sex:"F"},
+ {id:25,name:"NZOUA Abriana",sex:"F"},{id:26,name:"SADIO DEMBELE Dembélé",sex:"M"},
+ {id:27,name:"TCHACOURA Zinabou",sex:"F"},{id:28,name:"TOUNKARA Ouyi Mehedi",sex:"M"}
+],
+"6E-M2":[
+ {id:1,name:"ABOTCHI God Winner",sex:"M"},{id:2,name:"ADEMBA MALICKY YENO Lucienne Rachma",sex:"F"},
+ {id:3,name:"AGBEVOHIA Stéphane Dieudonné",sex:"M"},{id:4,name:"AHMAD ABELOKO Alphonse Ismaël",sex:"M"},
+ {id:5,name:"ANDEME BAZEDHI Joseph Divine Nathanaël",sex:"M"},{id:6,name:"ANDJEMBE Chrys-Samuel",sex:"M"},
+ {id:7,name:"AUGOULA MAYELA DOWELA Messi Jenelle",sex:"F"},{id:8,name:"BIKIE LAMBERT Lyss Maria",sex:"F"},
+ {id:9,name:"DIALLO Modibo",sex:"M"},{id:10,name:"EBANG NDONG MESSIE Itouwami Dilane",sex:"M"},
+ {id:11,name:"EBEZO NGUEMA Ezéchiel Léo-Divin",sex:"M"},{id:12,name:"ESSIMENGANE Marvie Fleure Melyss",sex:"F"},
+ {id:13,name:"ESSONO Kenzo Evrad Mthias",sex:"M"},{id:14,name:"EVINA-MBA MANDO Arch Mael",sex:"M"},
+ {id:15,name:"HOUANSOU Exhauce Emmanuela",sex:"F"},{id:16,name:"ININGOUE Nicole Bise",sex:"F"},
+ {id:17,name:"KAMBISSI MANFOUMBI Hollyna Eden",sex:"F"},{id:18,name:"KAMISSOKO Mohamed",sex:"M"},
+ {id:19,name:"LASSISSI Amir",sex:"M"},{id:20,name:"LOUMBOZOKOU MBINA Persis Lahel",sex:"F"},
+ {id:21,name:"MABIALA BALBONE Kery Anna Emmanuelle",sex:"F"},{id:22,name:"MAGASSI M'MAGASSI Hill Emerish Mathy 2",sex:"M"},
+ {id:23,name:"MAGOUANGOU François Marouane",sex:"M"},{id:24,name:"MAKOSSO MANTO Exaucee Prunelle",sex:"F"},
+ {id:25,name:"MALALOU MOUISSI J. Samuel",sex:"M"},{id:26,name:"MALANGA Anne Esther",sex:"F"},
+ {id:27,name:"MARTIN'S MELANE Marc Elie",sex:"M"},{id:28,name:"MAYELE SIADOUS Eugenie",sex:"F"},
+ {id:29,name:"MBADINGA Divine Blessing",sex:"F"},{id:30,name:"MBADINGA Joshua Terry",sex:"M"},
+ {id:31,name:"MBENGA BILOGUE Zoé Anne Marie",sex:"F"},{id:32,name:"MBENGA EYAGA Praxède Elishada",sex:"F"},
+ {id:33,name:"MBOU Georges Nathan Liam",sex:"M"},{id:34,name:"MENZENE NKOGHE Gabrielle Jénésys",sex:"F"},
+ {id:35,name:"MINTO'O MI NDONG Bethel Israël",sex:"M"},{id:36,name:"MISSANDA ABOME Yasmine Orly",sex:"F"},
+ {id:37,name:"MONTEIRO MOUENGA Bradley Christ-Valare",sex:"M"},{id:38,name:"MOROU Raïchatou",sex:"F"},
+ {id:39,name:"MOUANDA MOUANDA Shine Karsten",sex:"F"},{id:40,name:"MOUNIASSA CAMARA Djamila",sex:"F"},
+ {id:41,name:"MVE MVE Nathan Anthony Kahar",sex:"M"},{id:42,name:"MWADJI Anicette Kynie",sex:"F"},
+ {id:43,name:"NDOUMOU KABOGUI Règne Divin",sex:"M"},{id:44,name:"NGOKET OBILOR Lucky Chinonso",sex:"M"},
+ {id:45,name:"NGONG NZE Campoblanco Brice Carlos",sex:"M"},{id:46,name:"NGUEMA NGUEMA Binjanim",sex:"M"},
+ {id:47,name:"NGUINGUI NDONG Précieuse Rebécca",sex:"F"},{id:48,name:"NJINANG YOUMBI Chloé Joanna",sex:"F"},
+ {id:49,name:"NKENE NZOUGHE Maria Christina Aurore",sex:"F"},{id:50,name:"NOUMBA MOKAMBO Alain Jaures",sex:"M"},
+ {id:51,name:"NTOLO NGENJEH Urielle Maria Grace",sex:"F"},{id:52,name:"OBONE TAKAMIHONG Exaucé Désir",sex:"M"},
+ {id:53,name:"REWORA Marina Jacinthe",sex:"F"},{id:54,name:"SIMAO NDONG Faustin",sex:"M"},
+ {id:55,name:"TCHIBENET RAPONTCHOMBO David-Swan",sex:"M"},{id:56,name:"UCHEGO Emmanuel Okafor",sex:"M"},
+ {id:57,name:"VATA Ruth Kendra",sex:"F"},{id:58,name:"YAHAYA Aness",sex:"F"},
+ {id:59,name:"YARA Dramane",sex:"M"},{id:60,name:"ZANG EDJOGUI Keola Rolixia",sex:"F"}
+],
+"TLE-A1C":[
+ {id:1,name:"AKANDAS ARENO Stan Neptaly",sex:"M"},{id:2,name:"AKELE MVE Merveille Princia",sex:"F"},
+ {id:3,name:"ALEVINA MOKO FOTSO Hiden Noé",sex:"M"},{id:4,name:"ALLOGO KING-ZOK Fernanda Esther Anne",sex:"F"},
+ {id:5,name:"AVI ADZO Rebecca",sex:"F"},{id:6,name:"AVOMO NDZE NZE Gloire Prunelle Clemence",sex:"F"},
+ {id:7,name:"BAGNATSI-MASSIMA Givenelle - Dorcace",sex:"F"},{id:8,name:"BIVEGUE MOUSSADJI Emma Lyne Chloé",sex:"F"},
+ {id:9,name:"DESTINY DORCELY ESSONO OBAME -",sex:"F"},{id:10,name:"EDIMO Maria Ines",sex:"F"},
+ {id:11,name:"ESSOMEYO NDONG Audrey Darelle",sex:"F"},{id:12,name:"ESTHER JOSEPHINE ALBERT KAYI -",sex:"F"},
+ {id:13,name:"IBOUNDA Jean Marie",sex:"M"},{id:14,name:"IBOUNDJI MENSAH Djelfred",sex:"M"},
+ {id:15,name:"JENNYCA-STACY MOUPIGA MBADINGA -",sex:"F"},{id:16,name:"KEDY DEMBA Sarah Dorcas",sex:"F"},
+ {id:17,name:"KOBOULA MBEGHA Eliel Béni",sex:"M"},{id:18,name:"KOMBA Rena Gracia",sex:"F"},
+ {id:19,name:"MAGANGA MOUANDA Shann - Harry",sex:"M"},{id:20,name:"MAKAWE MAPINGOU Kétia",sex:"F"},
+ {id:21,name:"MALOUNDOU SAMBA Sindy Orly Adams",sex:"F"},{id:22,name:"MASSALA NDJINDJI Vann Ewine OUSMANE",sex:"F"},
+ {id:23,name:"MBADINGA Luc Celian",sex:"M"},{id:24,name:"MENGUE ME NGUEMA Sydney Chance",sex:"M"},
+ {id:25,name:"MOSSOUMA MAHOUMOU Mariane",sex:"F"},{id:26,name:"NEO MEDANG METOULE -",sex:"F"},
+ {id:27,name:"NYAMENGUE TOUTOU ENDUBU Ingrid Faida",sex:"F"},{id:28,name:"NZEMBIDOUMOU Dany - Odlin",sex:"M"},
+ {id:29,name:"OBONE EKWA Donnie Rodlene Nolwhen",sex:"M"},{id:30,name:"OKALI N'NOMO Enock Roy MC Octar",sex:"M"},
+ {id:31,name:"OKOMO EDZANG Douce Angele",sex:"F"},{id:32,name:"OSOLINAH Gilles Nakhi",sex:"M"},
+ {id:33,name:"TOKA Djamal Karl-Moïse",sex:"M"}
+]
+};
+
+/* =====================================================================
+   TEST LOCALSTORAGE
+   ===================================================================== */
+function testLocalStorage(){
+  try{
+    const k="__test_"+Date.now();
+    localStorage.setItem(k,"1");
+    const ok=localStorage.getItem(k)==="1";
+    localStorage.removeItem(k);
+    return ok;
+  }catch(e){return false;}
+}
+function showStorageAlert(){
+  const el=document.getElementById("storageAlert");
+  if(!el) return;
+  el.style.display="block";
+  el.innerHTML=`<strong>⚠️ Stockage local indisponible</strong>
+    Le navigateur refuse actuellement l’enregistrement local. Ne continuez pas à saisir des appels avant d’avoir rétabli le stockage et exporté vos données.<br>
+    <span style="display:block;margin-top:6px;font-weight:600;">
+    💡 Suggestions :</span>
+    1. Ouvrez ce fichier HTML dans Chrome ou un navigateur classique, hors navigation privée<br>
+    2. Vérifiez l’espace libre de l’appareil<br>
+    3. Utilisez « Sauvegarde complète » pour télécharger un fichier JSON de secours.`;
+}
+
+/* =====================================================================
+   STOCKAGE — clé = DATE (YYYY-MM-DD), valeur = { label, records, cahier }
+   ===================================================================== */
+const STORAGE_KEY="appel_mikolongo_v7";
+let store={appData:{},customData:{added:{},removed:{}}};
+const storageOK=testLocalStorage();
+if(!storageOK) showStorageAlert();
+
+try{
+  const raw=localStorage.getItem(STORAGE_KEY);
+  if(raw){
+    const p=JSON.parse(raw);
+    store.appData=p.appData||{};
+    store.customData=p.customData||{added:{},removed:{}};
+    store.customData.added=store.customData.added||{};
+    store.customData.removed=store.customData.removed||{};
+  } else {
+    // Tentative de migration depuis l'ancienne clé v6
+    const oldRaw=localStorage.getItem("appel_mikolongo_v6");
+    if(oldRaw){
+      try{
+        const oldP=JSON.parse(oldRaw);
+        store.appData=oldP.appData||{};
+        store.customData=oldP.customData||{added:{},removed:{}};
+        console.log("[Appel] Anciennes données trouvées dans v6 → migration en cours");
+      }catch(e){}
+    }
+  }
+}catch(e){console.warn("[Appel] localStorage:",e);}
+
+let currentClass="3E-M1";
+function localISODate(date=new Date()){
+  const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+let currentDate=localISODate();
+let currentFilter="ALL";
+let searchQuery="";
+let shouldAnimate=true;
+let cahierSaveTimeout=null;
+let nextCustomId=9000;
+Object.values(store.customData.added).forEach(arr=>{
+  (arr||[]).forEach(s=>{if(s.id>=nextCustomId)nextCustomId=s.id+1;});
+});
+
+const $=(id)=>document.getElementById(id);
+const todayStr=localISODate();
+
+function emptyCahier(){
+  return{objectif:"",activites:{lecture:false,grammaire:false,expression:false,groupe:false},
+    lecons:"",devoirs:"",documents:""};
+}
+
+/* =====================================================================
+   MIGRATION : ancien format [classe][J1-J20] → nouveau [classe][date]
+   ===================================================================== */
+function migrateAll(){
+  let migrated=0, conflits=0;
+  Object.keys(store.appData).forEach(cls=>{
+    const old=store.appData[cls];
+    if(!old) return;
+    // Détection : si les clés sont J1, J2... c'est l'ancien format
+    const keys=Object.keys(old);
+    const isOldFormat=keys.some(k=>/^J\d+$/.test(k));
+    if(!isOldFormat) return;
+    const newData={};
+    keys.forEach(key=>{
+      const entry=old[key];
+      if(!entry) return;
+      if(/^J\d+$/.test(key)){
+        // Ancien format : date présente
+        const date=entry.date||todayStr;
+        const label=key;
+        const cahier=entry.cahier||{
+          objectif:entry.cahierTitle||"",
+          activites:{lecture:false,grammaire:false,expression:false,groupe:false},
+          lecons:entry.cahierContent||"",
+          devoirs:"",documents:""
+        };
+        const records=entry.records||{};
+        // Si conflit de date, garder celui avec le plus de records
+        if(newData[date]){
+          conflits++;
+          const existing=newData[date];
+          const eCount=Object.keys(existing.records||{}).length;
+          const nCount=Object.keys(records).length;
+          if(nCount>eCount){
+            newData[date]={label,records,cahier};
+          }
+        } else {
+          newData[date]={label,records,cahier};
+        }
+        migrated++;
+      } else {
+        // Déjà au nouveau format (date)
+        newData[key]=entry;
+      }
+    });
+    store.appData[cls]=newData;
+  });
+  if(migrated>0){
+    saveStore();
+    console.log(`[Appel] Migration: ${migrated} séances migrées, ${conflits} conflit(s) résolu(s)`);
+    setTimeout(()=>{
+      toast(`✅ ${migrated} séance(s) migrée(s) vers le nouveau format`);
+    },600);
+  }
+}
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+function prettyName(code){
+  return code.replace("6E-","6ème ").replace("3E-","3ème ")
+             .replace("1ERE-","1ère ").replace("TLE-","Tle ");
+}
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+                  .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function saveStore(){
+  try{
+    const payload=JSON.stringify(store);
+    localStorage.setItem(STORAGE_KEY,payload);
+    // Vérification immédiate : ne jamais annoncer une sauvegarde silencieusement échouée.
+    if(localStorage.getItem(STORAGE_KEY)!==payload) throw new Error("Vérification de sauvegarde échouée");
+    return true;
+  }catch(e){
+    console.error("[Appel] Sauvegarde impossible:",e);
+    showStorageAlert();
+    toast("⚠️ Sauvegarde impossible : exportez vos données",true);
+    return false;
+  }
+}
+function studentsOf(code){
+  const base=CLASS_DATA[code]||[];
+  const removed=store.customData.removed[code]||[];
+  const added=store.customData.added[code]||[];
+  const combined=base.filter(s=>!removed.includes(s.id)).concat(added);
+  combined.sort((a,b)=>a.name.localeCompare(b.name,"fr",{sensitivity:"base"}));
+  return combined;
+}
+
+/* ✅ Charge ou crée la session de la DATE courante */
+function ensureSession(){
+  if(!store.appData[currentClass]) store.appData[currentClass]={};
+  let created=false;
+  if(!store.appData[currentClass][currentDate]){
+    store.appData[currentClass][currentDate]={
+      label:getNextLabel(),
+      records:{},
+      cahier:emptyCahier()
+    };
+    created=true;
+  }
+  const s=store.appData[currentClass][currentDate];
+  if(!s.cahier) s.cahier=emptyCahier();
+  if(!s.label) s.label="J1";
+  if(created) saveStore();
+  return s;
+}
+function getSession(){
+  return store.appData[currentClass] && store.appData[currentClass][currentDate];
+}
+function getNextLabel(){
+  const data=store.appData[currentClass]||{};
+  const labels=Object.values(data).map(e=>e.label||"").filter(l=>/^J\d+$/.test(l));
+  const nums=labels.map(l=>parseInt(l.substring(1)));
+  if(nums.length===0) return "J1";
+  const max=Math.max(...nums);
+  return "J"+Math.min(max+1,20);
+}
+function formatDate(isoDate){
+  if(!isoDate) return "—";
+  const parts=isoDate.split("-");
+  if(parts.length!==3) return isoDate;
+  const d=new Date(parseInt(parts[0]),parseInt(parts[1])-1,parseInt(parts[2]));
+  return d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+}
+function formatDateShort(isoDate){
+  if(!isoDate) return "—";
+  const parts=isoDate.split("-");
+  if(parts.length!==3) return isoDate;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+function toast(msg,isError){
+  const t=$("toast");
+  t.textContent=msg;
+  t.classList.toggle("error",!!isError);
+  t.classList.add("show");
+  clearTimeout(t._timeout);
+  t._timeout=setTimeout(()=>t.classList.remove("show"),2800);
+}
+function openModal(id){$(id).classList.add("open");document.body.classList.add("modal-open");}
+function closeModal(id){
+  $(id).classList.remove("open");
+  if(!document.querySelector(".modal-backdrop.open")){
+    document.body.classList.remove("modal-open");
+  }
+}
+function bumpStat(id){
+  const el=$(id);if(!el)return;
+  el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump");
+}
+
+/* =====================================================================
+   ÉTAT SÉANCES
+   ===================================================================== */
+function isAttendanceFilled(cls,date){
+  const s=store.appData[cls] && store.appData[cls][date];
+  return s && s.records && Object.keys(s.records).length>0;
+}
+function isCahierFilledEntry(c){
+  if(!c) return false;
+  return !!(
+    (c.objectif && c.objectif.trim()) ||
+    (c.lecons && c.lecons.trim()) ||
+    (c.devoirs && c.devoirs.trim()) ||
+    (c.documents && c.documents.trim()) ||
+    (c.activites && (c.activites.lecture || c.activites.grammaire ||
+                     c.activites.expression || c.activites.groupe))
+  );
+}
+function isCahierFilled(cls,date){
+  const s=store.appData[cls] && store.appData[cls][date];
+  return s && isCahierFilledEntry(s.cahier);
+}
+function getAllSessions(cls){
+  const data=store.appData[cls]||{};
+  return Object.keys(data)
+    .filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d))
+    .sort(); // ordre chronologique
+}
+function getFilledDates(cls,mode){
+  const all=getAllSessions(cls);
+  return all.filter(d=>{
+    if(mode==="attendance") return isAttendanceFilled(cls,d);
+    if(mode==="cahier") return isCahierFilled(cls,d);
+    return isAttendanceFilled(cls,d)||isCahierFilled(cls,d);
+  });
+}
+
+/* =====================================================================
+   HEADER / STATS
+   ===================================================================== */
+function updateHeader(){
+  const list=studentsOf(currentClass);
+  const sess=getSession();
+  const label=sess && sess.label ? sess.label : "J1";
+  $("classTitle").textContent="Classe "+prettyName(currentClass)+" — Séance "+label;
+  $("studentCount").textContent=list.length;
+  $("filterCount").textContent=list.length;
+  $("manageClassLabel").textContent=prettyName(currentClass);
+  $("sessionSelect").value=label;
+  $("dateInput").value=currentDate;
+
+  // Badge "nouvelle séance" si aucun record pour cette date
+  const hasRecords=sess && sess.records && Object.keys(sess.records).length>0;
+  $("newSessionBadge").innerHTML=hasRecords
+    ? ""
+    : '<span class="new-badge">🆕 Nouvelle</span>';
+}
+function updateStats(){
+  ensureSession();
+  const recs=getSession().records||{};
+  let p=0,a=0,aj=0,r=0;
+  for(const k in recs){
+    const st=recs[k].status;
+    if(st==="P")p++;else if(st==="A")a++;
+    else if(st==="AJ")aj++;else if(st==="R")r++;
+  }
+  $("countP").textContent=p;$("countA").textContent=a;
+  $("countAJ").textContent=aj;$("countR").textContent=r;
+}
+function updateCahierBadge(){
+  ensureSession();
+  $("btnCahier").classList.toggle("has-content",isCahierFilled(currentClass,currentDate));
+}
+
+/* =====================================================================
+   ÉVÉNEMENTS
+   ===================================================================== */
+$("classSelect").value=currentClass;
+$("classSelect").addEventListener("change",(e)=>{
+  currentClass=e.target.value;
+  ensureSession();
+  shouldAnimate=true;
+  render();
+});
+$("sessionSelect").addEventListener("change",(e)=>{
+  ensureSession();
+  getSession().label=e.target.value;
+  saveStore();
+  updateHeader();
+  toast("Séance étiquetée "+e.target.value);
+});
+/* ✅ Le sélecteur de date PILOTE la session */
+$("dateInput").addEventListener("change",(e)=>{
+  const newDate=e.target.value;
+  if(!newDate) return;
+  currentDate=newDate;
+  ensureSession(); // charge ou crée
+  shouldAnimate=true;
+  render();
+  const sess=getSession();
+  const isNew=!sess.records||Object.keys(sess.records).length===0;
+  if(isNew){
+    toast(`📅 Nouvelle séance ${sess.label} — ${formatDateShort(newDate)}`);
+  } else {
+    toast(`📅 Séance ${sess.label} — ${formatDateShort(newDate)} (${Object.keys(sess.records).length} marqués)`);
+  }
+});
+$("searchInput").addEventListener("input",(e)=>{
+  searchQuery=e.target.value.toLowerCase().trim();
+  shouldAnimate=false;
+  render();
+});
+$("filterPills").addEventListener("click",(e)=>{
+  const pill=e.target.closest(".pill");
+  if(!pill) return;
+  document.querySelectorAll(".pill").forEach(p=>p.classList.remove("active"));
+  pill.classList.add("active");
+  currentFilter=pill.dataset.filter;
+  shouldAnimate=false;
+  render();
+});
+document.querySelectorAll(".modal-backdrop").forEach(bd=>{
+  bd.addEventListener("click",(e)=>{
+    if(e.target===bd) closeModal(bd.id);
+  });
+});
+document.addEventListener("keydown",(e)=>{
+  if(e.key==="Escape"){
+    document.querySelectorAll(".modal-backdrop.open").forEach(m=>closeModal(m.id));
+  }
+});
+
+/* =====================================================================
+   LOGIQUE D'APPEL
+   ===================================================================== */
+function setStatus(id,status){
+  ensureSession();
+  const recs=getSession().records;
+  const rec=recs[id]||{};
+  if(rec.status===status) delete recs[id];
+  else recs[id]={status,motif:rec.motif||""};
+  saveStore();
+  updateCardUI(id);
+  updateStats();
+  updateHeader();
+  bumpStat("count"+(status==="AJ"?"AJ":status));
+}
+function setMotif(id,text){
+  ensureSession();
+  const recs=getSession().records;
+  if(!recs[id]) recs[id]={status:"AJ",motif:""};
+  recs[id].motif=text;
+  saveStore();
+}
+function markAllPresent(){
+  ensureSession();
+  const recs=getSession().records;
+  studentsOf(currentClass).forEach(s=>{
+    recs[s.id]={status:"P",motif:""};
+  });
+  saveStore();
+  shouldAnimate=false;
+  render();
+  toast("Tous marqués présents");
+}
+function resetSession(){
+  ensureSession();
+  const s=getSession();
+  if(!confirm("Effacer uniquement l'appel de la séance "+s.label+
+    " du "+formatDateShort(currentDate)+" ?")) return;
+  s.records={};
+  saveStore();
+  shouldAnimate=false;
+  render();
+  toast("Appel de cette séance vidé");
+}
+function updateCardUI(id){
+  const card=document.querySelector(`.student-card[data-id="${id}"]`);
+  if(!card) return;
+  const rec=(getSession().records||{})[id]||{};
+  const st=rec.status||"";
+  card.dataset.status=st;
+  card.querySelectorAll(".st-btn").forEach(btn=>{
+    btn.classList.toggle("active",btn.dataset.val===st);
+  });
+  const oldBox=card.querySelector(".excuse-box");
+  const showExcuse=st==="AJ"||st==="A"||st==="R";
+  if(showExcuse){
+    if(!oldBox){
+      const box=document.createElement("div");
+      box.className="excuse-box";
+      box.innerHTML=`<input type="text" class="excuse-input"
+        placeholder="${st==='AJ' ? "Motif de l'excuse..." : "Note / observation facultative..."}"
+        value="${esc(rec.motif||"")}"
+        oninput="setMotif(${id}, this.value)">`;
+      card.appendChild(box);
+    } else {
+      const inp=oldBox.querySelector("input");
+      inp.placeholder=st==="AJ"?"Motif de l'excuse...":"Note / observation facultative...";
+    }
+  } else if(oldBox){
+    oldBox.remove();
+  }
+}
+
+/* =====================================================================
+   RENDU
+   ===================================================================== */
+function render(){
+  try{
+    ensureSession();
+    updateStats();updateHeader();updateCahierBadge();
+    const recs=getSession().records||{};
+    const list=studentsOf(currentClass);
+    const root=$("studentList");
+    root.innerHTML="";
+    if(list.length===0){
+      root.innerHTML='<div class="empty-msg">Aucun élève pour cette classe.</div>';
+      shouldAnimate=false;
+      return;
+    }
+    const frag=document.createDocumentFragment();
+    let shown=0;
+    list.forEach((s,idx)=>{
+      const posNum=idx+1;
+      const rec=recs[s.id]||{status:"",motif:""};
+      const st=rec.status||"";
+      if(searchQuery){
+        const mn=s.name.toLowerCase().includes(searchQuery);
+        const mi=String(posNum)===searchQuery||String(posNum).padStart(2,"0")===searchQuery;
+        if(!mn&&!mi) return;
+      }
+      if(currentFilter==="UNMARKED"&&st!=="") return;
+      if(["P","A","AJ","R"].includes(currentFilter)&&st!==currentFilter) return;
+      shown++;
+      const card=document.createElement("div");
+      card.className="student-card";
+      card.dataset.id=s.id;
+      if(st) card.dataset.status=st;
+      if(shouldAnimate){
+        card.classList.add("animate-in");
+        card.style.animationDelay=Math.min(idx*12,220)+"ms";
+      }
+      const numStr=String(posNum).padStart(2,"0");
+      const showExcuse=st==="AJ"||st==="A"||st==="R";
+      card.innerHTML=`
+        <div class="card-top">
+          <div class="student-info">
+            <span class="student-num">${numStr}</span>
+            <span class="student-name">${esc(s.name)}</span>
+          </div>
+          <span class="sex-badge">${s.sex}</span>
+        </div>
+        <div class="status-buttons">
+          <button class="st-btn ${st==='P'?'active':''}"  data-val="P"  onclick="setStatus(${s.id},'P')">Présent</button>
+          <button class="st-btn ${st==='A'?'active':''}"  data-val="A"  onclick="setStatus(${s.id},'A')">Absent</button>
+          <button class="st-btn ${st==='AJ'?'active':''}" data-val="AJ" onclick="setStatus(${s.id},'AJ')">Excusé</button>
+          <button class="st-btn ${st==='R'?'active':''}"  data-val="R"  onclick="setStatus(${s.id},'R')">Retard</button>
+        </div>
+        ${showExcuse ? `
+          <div class="excuse-box">
+            <input type="text" class="excuse-input"
+              placeholder="${st==='AJ' ? "Motif de l'excuse..." : "Note / observation facultative..."}"
+              value="${esc(rec.motif||'')}"
+              oninput="setMotif(${s.id}, this.value)">
+          </div>` : ''}`;
+      frag.appendChild(card);
+    });
+    if(shown===0){
+      frag.appendChild(Object.assign(document.createElement("div"),{
+        className:"empty-msg",
+        textContent:"Aucun élève ne correspond au filtre ou à la recherche."
+      }));
+    }
+    root.appendChild(frag);
+    shouldAnimate=false;
+  }catch(err){
+    console.error("[Appel] Erreur de rendu:",err);
+    $("studentList").innerHTML='<div class="empty-msg" style="color:#dc2626">Erreur d\'affichage. Voir la console (F12).</div>';
+  }
+}
+
+/* =====================================================================
+   GESTION DES SÉANCES (liste des dates enregistrées)
+   ===================================================================== */
+function openSessionsList(){
+  renderSessionsList();
+  openModal("sessionsModal");
+}
+function renderSessionsList(){
+  $("sessionsClassLabel").textContent=prettyName(currentClass);
+  const all=getAllSessions(currentClass);
+  const cont=$("sessionsList");
+  if(all.length===0){
+    cont.innerHTML='<div class="empty-msg" style="padding:20px;">Aucune séance enregistrée pour cette classe.<br>Commencez un appel pour créer la première séance.</div>';
+    return;
+  }
+  // Plus récentes en premier
+  const sorted=[...all].sort().reverse();
+  cont.innerHTML=sorted.map(date=>{
+    const s=store.appData[currentClass][date];
+    const label=s.label||"J1";
+    const recs=s.records||{};
+    const nb=Object.keys(recs).length;
+    const isActive=date===currentDate;
+    const badge=nb>0
+      ? `<span class="badge">${nb} marqués</span>`
+      : `<span class="badge empty">Vierge</span>`;
+    return `
+      <div class="session-item ${isActive?'active':''}" onclick="goToSession('${date}')">
+        <span class="label">${esc(label)}</span>
+        <span class="date">${formatDateShort(date)}</span>
+        ${badge}
+      </div>`;
+  }).join("");
+}
+function goToSession(date){
+  currentDate=date;
+  $("dateInput").value=date;
+  ensureSession();
+  shouldAnimate=true;
+  closeModal("sessionsModal");
+  render();
+  const s=getSession();
+  toast(`📅 Séance ${s.label} — ${formatDateShort(date)}`);
+}
+function createNewSession(){
+  const newDate=localISODate();
+  currentDate=newDate;
+  $("dateInput").value=newDate;
+  ensureSession();
+  closeModal("sessionsModal");
+  shouldAnimate=true;
+  render();
+  toast("🆕 Nouvelle séance créée pour aujourd'hui");
+}
+
+/* =====================================================================
+   GESTION DES ÉLÈVES
+   ===================================================================== */
+function addStudent(){
+  const name=$("newName").value.trim();
+  const sex=$("newSex").value;
+  if(!name){toast("Entrez un nom");$("newName").focus();return;}
+  if(!store.customData.added[currentClass]) store.customData.added[currentClass]=[];
+  store.customData.added[currentClass].push({id:nextCustomId++,name,sex});
+  saveStore();
+  $("newName").value="";
+  $("newName").focus();
+  toast("Élève ajouté : "+name);
+  shouldAnimate=true;
+  render();refreshManageList();
+}
+function removeStudent(id){
+  const base=CLASS_DATA[currentClass]||[];
+  const isBase=base.some(s=>s.id===id);
+  if(isBase){
+    if(!store.customData.removed[currentClass]) store.customData.removed[currentClass]=[];
+    if(!store.customData.removed[currentClass].includes(id)){
+      store.customData.removed[currentClass].push(id);
+    }
+  } else {
+    store.customData.added[currentClass]=(store.customData.added[currentClass]||[]).filter(s=>s.id!==id);
+  }
+  saveStore();
+  toast("Élève retiré de la classe");
+  shouldAnimate=false;
+  render();refreshManageList();
+}
+function restoreAllRemoved(){
+  const cnt=(store.customData.removed[currentClass]||[]).length;
+  if(!cnt) return;
+  if(!confirm("Restaurer les "+cnt+" élève(s) supprimé(s) ?")) return;
+  store.customData.removed[currentClass]=[];
+  saveStore();
+  toast(cnt+" élève(s) restauré(s)");
+  shouldAnimate=true;
+  render();refreshManageList();
+}
+function openManage(){refreshManageList();openModal("manageModal");}
+function refreshManageList(){
+  const list=studentsOf(currentClass);
+  $("manageCount").textContent=list.length;
+  const cont=$("manageList");
+  if(list.length===0){
+    cont.innerHTML='<div style="padding:16px;text-align:center;color:#64748b;font-size:.85rem;">Aucun élève.</div>';
+  } else {
+    cont.innerHTML=list.map((s,idx)=>`
+      <div class="manage-item">
+        <span class="num">${String(idx+1).padStart(2,"0")}</span>
+        <span class="name">${esc(s.name)}</span>
+        <span class="sex-badge">${s.sex}</span>
+        <button class="del-btn" onclick="removeStudent(${s.id})"
+                title="Retirer" aria-label="Retirer">✕</button>
+      </div>`).join("");
+  }
+  const removed=(store.customData.removed[currentClass]||[]);
+  const info=$("removedInfo");
+  if(removed.length){
+    info.style.display="block";
+    $("removedCount").textContent=removed.length;
+  } else {
+    info.style.display="none";
+  }
+}
+
+/* =====================================================================
+   CAHIER DE TEXTE
+   ===================================================================== */
+function openCahier(){
+  ensureSession();
+  const s=getSession();
+  $("cahierMeta").textContent=prettyName(currentClass)+" · "+s.label;
+  $("cahierDateDisplay").textContent=formatDate(currentDate);
+  const c=s.cahier;
+  $("cahierObjectif").value=c.objectif||"";
+  $("actLecture").checked=!!(c.activites&&c.activites.lecture);
+  $("actGrammaire").checked=!!(c.activites&&c.activites.grammaire);
+  $("actExpression").checked=!!(c.activites&&c.activites.expression);
+  $("actGroupe").checked=!!(c.activites&&c.activites.groupe);
+  $("cahierLecons").value=c.lecons||"";
+  $("cahierDevoirs").value=c.devoirs||"";
+  $("cahierDocuments").value=c.documents||"";
+  $("cahierSaved").textContent="—";
+  openModal("cahierModal");
+  setTimeout(()=>$("cahierObjectif").focus(),250);
+}
+function onCahierChange(){
+  // Capturer immédiatement la classe, la date et les valeurs : un changement de
+  // date/classe pendant le délai de 500 ms ne doit jamais déplacer le texte.
+  const targetClass=currentClass, targetDate=currentDate;
+  const cahierSnapshot={
+    objectif:$("cahierObjectif").value,
+    activites:{lecture:$("actLecture").checked,grammaire:$("actGrammaire").checked,
+      expression:$("actExpression").checked,groupe:$("actGroupe").checked},
+    lecons:$("cahierLecons").value,devoirs:$("cahierDevoirs").value,
+    documents:$("cahierDocuments").value
+  };
+  clearTimeout(cahierSaveTimeout);
+  cahierSaveTimeout=setTimeout(()=>{
+    if(!store.appData[targetClass]) store.appData[targetClass]={};
+    if(!store.appData[targetClass][targetDate]){
+      store.appData[targetClass][targetDate]={label:"J1",records:{},cahier:emptyCahier()};
+    }
+    store.appData[targetClass][targetDate].cahier=cahierSnapshot;
+    saveStore();
+    const saved=$("cahierSaved");
+    if(saved && targetClass===currentClass && targetDate===currentDate){
+      saved.textContent=new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+      updateCahierBadge();
+    }
+  },500);
+}
+
+/* =====================================================================
+   EXPORTS
+   ===================================================================== */
+function buildCahierExport(){
+  const filled=getFilledDates(currentClass,"cahier");
+  const cls=prettyName(currentClass);
+  const genDate=new Date().toLocaleString("fr-FR");
+  let body="";
+  if(filled.length===0){
+    body='<p style="color:#6b7280;font-style:italic;">Aucune séance de cahier de texte remplie.</p>';
+  } else {
+    filled.forEach(date=>{
+      const s=store.appData[currentClass][date];
+      const c=s.cahier;
+      const label=s.label||"J1";
+      const acts=[];
+      if(c.activites&&c.activites.lecture)    acts.push("Lecture / Compréhension orale");
+      if(c.activites&&c.activites.grammaire)  acts.push("Exercices de grammaire");
+      if(c.activites&&c.activites.expression) acts.push("Expression écrite / orale");
+      if(c.activites&&c.activites.groupe)     acts.push("Travail en groupe");
+      body+=`
+<div class="session-block">
+  <div class="session-header">
+    <span class="session-tag">Séance ${esc(label)}</span>
+    <span class="session-date">${esc(formatDate(date))}</span>
+  </div>
+  <div class="rubrique">
+    <div class="rubrique-label">🎯 Objectif du cours</div>
+    <div class="rubrique-content pre">${esc(c.objectif)||"<em>Non renseigné</em>"}</div>
+  </div>
+  <div class="rubrique">
+    <div class="rubrique-label">🧩 Activités réalisées</div>
+    <div class="rubrique-content">${acts.length?"• "+acts.map(esc).join("<br>• "):"<em>Non renseigné</em>"}</div>
+  </div>
+  <div class="rubrique">
+    <div class="rubrique-label">📚 Leçon ou notions vues</div>
+    <div class="rubrique-content pre">${esc(c.lecons)||"<em>Non renseigné</em>"}</div>
+  </div>
+  <div class="rubrique">
+    <div class="rubrique-label">📝 Devoirs à faire</div>
+    <div class="rubrique-content pre">${esc(c.devoirs)||"<em>Non renseigné</em>"}</div>
+  </div>
+  <div class="rubrique">
+    <div class="rubrique-label">📎 Documents utilisés</div>
+    <div class="rubrique-content pre">${esc(c.documents)||"<em>Non renseigné</em>"}</div>
+  </div>
+</div>`;
+    });
+  }
+  const header=`
+<div class="doc-header">
+  <h1>CAHIER DE TEXTE</h1>
+  <div class="doc-meta">
+    <strong>Lycée Mikolongo</strong><br>
+    Classe : <strong>${esc(cls)}</strong> &nbsp;·&nbsp; ${filled.length} séance(s) remplie(s)
+  </div>
+</div>`;
+  const footer=`<div class="doc-footer">Document généré le ${esc(genDate)}</div>`;
+  const styles=`
+  @page { size: A4; margin: 2cm; }
+  body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; color:#1f2937; line-height:1.5; font-size:11pt; }
+  h1 { font-size:22pt; color:#1e3a8a; border-bottom:2px solid #1e3a8a; padding-bottom:8pt; margin-bottom:12pt; }
+  .doc-meta { font-size:10pt; color:#6b7280; margin-bottom:22pt; }
+  .session-block { margin-bottom:24pt; padding:14pt; border:1px solid #e5e7eb; border-radius:6pt; page-break-inside:avoid; }
+  .session-header { display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:12pt; padding-bottom:8pt; border-bottom:2px solid #dbeafe; }
+  .session-tag { font-size:14pt; font-weight:700; color:#1e3a8a; }
+  .session-date { font-size:10pt; color:#6b7280; font-style:italic; }
+  .rubrique { margin-bottom:10pt; }
+  .rubrique-label { font-size:10pt; font-weight:700; color:#1e3a8a;
+    margin-bottom:4pt; text-transform:uppercase; letter-spacing:.5px; }
+  .rubrique-content { font-size:11pt; color:#1f2937; }
+  .rubrique-content.pre { white-space:pre-wrap; background:#f9fafb;
+    padding:8pt; border-radius:4pt; border-left:3px solid #dbeafe; }
+  .rubrique-content em { color:#9ca3af; }
+  .doc-footer { margin-top:40pt; font-size:9pt; color:#9ca3af;
+    text-align:center; border-top:1px solid #e5e7eb; padding-top:8pt; }`;
+  return{header,body,footer,styles,count:filled.length};
+}
+
+function buildBilanExport(){
+  const filled=getFilledDates(currentClass,"attendance");
+  const cls=prettyName(currentClass);
+  const genDate=new Date().toLocaleString("fr-FR");
+  const list=studentsOf(currentClass);
+  let body="";
+  if(filled.length===0){
+    body='<p style="color:#6b7280;font-style:italic;">Aucune séance d\'appel remplie.</p>';
+  } else {
+    filled.forEach(date=>{
+      const s=store.appData[currentClass][date];
+      const label=s.label||"J1";
+      const recs=s.records||{};
+      const absents=[],excuses=[],retards=[];
+      let pCount=0;
+      list.forEach((st,idx)=>{
+        const r=recs[st.id];if(!r)return;
+        const lab=`${String(idx+1).padStart(2,"0")}. ${st.name}${r.motif?" ("+r.motif+")":""}`;
+        if(r.status==="P")pCount++;
+        else if(r.status==="A")absents.push(lab);
+        else if(r.status==="AJ")excuses.push(lab);
+        else if(r.status==="R")retards.push(lab);
+      });
+      body+=`
+<div class="session-block">
+  <div class="session-header">
+    <span class="session-tag">Séance ${esc(label)}</span>
+    <span class="session-date">${esc(formatDate(date))}</span>
+  </div>
+  <table class="stats-table"><tr>
+    <td><span class="val green">${pCount}</span><span class="lbl">Présents</span></td>
+    <td><span class="val red">${absents.length}</span><span class="lbl">Absents</span></td>
+    <td><span class="val orange">${excuses.length}</span><span class="lbl">Excusés</span></td>
+    <td><span class="val blue">${retards.length}</span><span class="lbl">Retards</span></td>
+  </tr></table>
+  <div class="rubrique">
+    <div class="rubrique-label">❌ Absents non justifiés (${absents.length})</div>
+    <div class="rubrique-content pre">${absents.length?absents.map(esc).join("<br>"):"<em>Aucun</em>"}</div>
+  </div>
+  <div class="rubrique">
+    <div class="rubrique-label">🟡 Absents excusés (${excuses.length})</div>
+    <div class="rubrique-content pre">${excuses.length?excuses.map(esc).join("<br>"):"<em>Aucun</em>"}</div>
+  </div>
+  <div class="rubrique">
+    <div class="rubrique-label">🔵 Retards (${retards.length})</div>
+    <div class="rubrique-content pre">${retards.length?retards.map(esc).join("<br>"):"<em>Aucun</em>"}</div>
+  </div>
+</div>`;
+    });
+  }
+  const header=`
+<div class="doc-header">
+  <h1>RÉSUMÉ DES APPELS</h1>
+  <div class="doc-meta">
+    <strong>Lycée Mikolongo</strong><br>
+    Classe : <strong>${esc(cls)}</strong> &nbsp;·&nbsp; ${filled.length} séance(s) remplie(s)
+  </div>
+</div>`;
+  const footer=`<div class="doc-footer">Document généré le ${esc(genDate)}</div>`;
+  const styles=`
+  @page { size: A4; margin: 2cm; }
+  body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; color:#1f2937; line-height:1.5; font-size:11pt; }
+  h1 { font-size:22pt; color:#1e3a8a; border-bottom:2px solid #1e3a8a; padding-bottom:8pt; margin-bottom:12pt; }
+  .doc-meta { font-size:10pt; color:#6b7280; margin-bottom:22pt; }
+  .session-block { margin-bottom:24pt; padding:14pt; border:1px solid #e5e7eb;
+    border-radius:6pt; page-break-inside:avoid; }
+  .session-header { display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:12pt; padding-bottom:8pt; border-bottom:2px solid #dbeafe; }
+  .session-tag { font-size:14pt; font-weight:700; color:#1e3a8a; }
+  .session-date { font-size:10pt; color:#6b7280; font-style:italic; }
+  .stats-table { width:100%; border-collapse:separate; border-spacing:8pt 0;
+    margin-bottom:12pt; }
+  .stats-table td { width:25%; padding:8pt; background:#f9fafb;
+    border-radius:4pt; text-align:center; }
+  .val { display:block; font-size:18pt; font-weight:800; }
+  .val.green { color:#16a34a; } .val.red { color:#dc2626; }
+  .val.orange { color:#d97706; } .val.blue { color:#2563eb; }
+  .lbl { display:block; font-size:9pt; color:#6b7280; text-transform:uppercase; }
+  .rubrique { margin-bottom:8pt; }
+  .rubrique-label { font-size:10pt; font-weight:700; color:#1e3a8a; margin-bottom:4pt; }
+  .rubrique-content { font-size:10pt; }
+  .rubrique-content.pre { white-space:pre-wrap; background:#f9fafb;
+    padding:8pt; border-radius:4pt; border-left:3px solid #dbeafe; }
+  .rubrique-content em { color:#9ca3af; }
+  .doc-footer { margin-top:40pt; font-size:9pt; color:#9ca3af;
+    text-align:center; border-top:1px solid #e5e7eb; padding-top:8pt; }`;
+  return{header,body,footer,styles,count:filled.length};
+}
+
+function buildWordDoc(exp,title){
+  return `<!DOCTYPE html>
+<html xmlns:o='urn:schemas-microsoft-com:office:office'
+      xmlns:w='urn:schemas-microsoft-com:office:word'
+      xmlns='http://www.w3.org/TR/REC-html40'>
+<head><meta charset='utf-8'><title>${esc(title)}</title>
+<style>${exp.styles}</style></head>
+<body>${exp.header}${exp.body}${exp.footer}</body></html>`;
+}
+function triggerDownload(html,filename,mime){
+  const blob=new Blob(["\ufeff",html],{type:mime});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function openPrintWindow(exp,title){
+  const w=window.open("","_blank");
+  if(!w){toast("Autorisez les pop-ups pour l'export PDF",true);return false;}
+  w.document.write(`<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>${esc(title)}</title>
+<style>${exp.styles}
+  .no-print { background:#fef3c7;border:1px solid #f59e0b;padding:12px;
+    margin-bottom:20px;border-radius:6px;font-family:Arial;font-size:13px;color:#78350f; }
+  @media print { .no-print { display:none !important; } }
+</style></head><body>
+<div class="no-print">💡 <strong>Pour télécharger en PDF :</strong> dans la boîte d'impression,
+choisissez <strong>« Enregistrer au format PDF »</strong> comme destination.</div>
+${exp.header}${exp.body}${exp.footer}
+<script>window.onload=()=>setTimeout(()=>window.print(),500);<\/script>
+</body></html>`);
+  w.document.close();
+  return true;
+}
+
+function downloadCahierWord(){
+  const exp=buildCahierExport();
+  if(exp.count===0){toast("Aucune séance de cahier remplie",true);return;}
+  const html=buildWordDoc(exp,"Cahier de texte — "+prettyName(currentClass));
+  triggerDownload(html,`Cahier_${currentClass}_${todayStr}.doc`,"application/msword");
+  toast(`📝 Cahier Word téléchargé (${exp.count} séance${exp.count>1?'s':''})`);
+}
+function downloadCahierPDF(){
+  const exp=buildCahierExport();
+  if(exp.count===0){toast("Aucune séance de cahier remplie",true);return;}
+  if(openPrintWindow(exp,"Cahier — "+prettyName(currentClass))){
+    toast(`📄 PDF ouvert (${exp.count} séance${exp.count>1?'s':''})`);
+  }
+}
+function downloadBilanWord(){
+  const exp=buildBilanExport();
+  if(exp.count===0){toast("Aucune séance d'appel remplie",true);return;}
+  const html=buildWordDoc(exp,"Résumé — "+prettyName(currentClass));
+  triggerDownload(html,`Bilan_${currentClass}_${todayStr}.doc`,"application/msword");
+  toast(`📝 Bilan Word téléchargé (${exp.count} séance${exp.count>1?'s':''})`);
+}
+function downloadBilanPDF(){
+  const exp=buildBilanExport();
+  if(exp.count===0){toast("Aucune séance d'appel remplie",true);return;}
+  if(openPrintWindow(exp,"Bilan — "+prettyName(currentClass))){
+    toast(`📄 PDF ouvert (${exp.count} séance${exp.count>1?'s':''})`);
+  }
+}
+
+/* =====================================================================
+   BILAN SÉANCE COURANTE + COPIE
+   ===================================================================== */
+function openSummary(){
+  ensureSession();
+  const s=getSession();
+  $("summarySessionLabel").textContent=s.label;
+  $("summaryDateLabel").textContent=formatDateShort(currentDate);
+  const recs=s.records||{};
+  const list=studentsOf(currentClass);
+  const absents=[],excuses=[],retards=[];
+  let pCount=0;
+  list.forEach((st,idx)=>{
+    const r=recs[st.id];if(!r)return;
+    const lab=`${String(idx+1).padStart(2,"0")}. ${st.name}${r.motif?" ("+r.motif+")":""}`;
+    if(r.status==="P")pCount++;
+    else if(r.status==="A")absents.push(lab);
+    else if(r.status==="AJ")excuses.push(lab);
+    else if(r.status==="R")retards.push(lab);
+  });
+  let txt="RELEVÉ D'APPEL - LYCÉE MIKOLONGO\n";
+  txt+=`Classe : ${prettyName(currentClass)} | Séance : ${s.label} | Date : ${formatDateShort(currentDate)}\n`;
+  txt+=`Présents : ${pCount} | Absents : ${absents.length} | Excusés : ${excuses.length} | Retards : ${retards.length}\n`;
+  txt+="----------------------------------------\n";
+  txt+=`❌ ABSENTS NON JUSTIFIÉS (${absents.length}) :\n`+(absents.length?absents.join("\n"):"Aucun")+"\n\n";
+  txt+=`🟡 ABSENTS EXCUSÉS (${excuses.length}) :\n`+(excuses.length?excuses.join("\n"):"Aucun")+"\n\n";
+  txt+=`🔵 RETARDS (${retards.length}) :\n`+(retards.length?retards.join("\n"):"Aucun");
+  $("summaryTextarea").value=txt;
+  openModal("summaryModal");
+}
+function copySummary(){
+  const ta=$("summaryTextarea");
+  ta.select();
+  try{document.execCommand("copy");toast("✓ Bilan copié");}
+  catch(e){toast("Copie impossible, sélectionnez le texte",true);}
+}
+
+/* =====================================================================
+   BILAN TRIMESTRIEL ET SAUVEGARDE INTÉGRALE
+   ===================================================================== */
+function quarterRows(from,to){
+  const dates=getFilledDates(currentClass,"attendance").filter(d=>d>=from&&d<=to);
+  const roster=studentsOf(currentClass);
+  const rows=roster.map(st=>{
+    const counts={P:0,AJ:0,A:0,R:0};
+    dates.forEach(date=>{
+      const session=store.appData[currentClass][date];
+      const rec=session&&session.records&&session.records[st.id];
+      if(rec&&Object.prototype.hasOwnProperty.call(counts,rec.status)) counts[rec.status]++;
+    });
+    return {student:st, ...counts, total:counts.P+counts.AJ+counts.A+counts.R};
+  });
+  return {dates,rows};
+}
+function renderQuarterReport(){
+  const from=$("quarterFrom").value,to=$("quarterTo").value;
+  if(!from||!to||from>to){$("quarterReportTable").innerHTML='<p class="empty-msg">Veuillez choisir une période valide.</p>';$("quarterMeta").textContent="";return;}
+  const {dates,rows}=quarterRows(from,to);
+  const totals=rows.reduce((a,r)=>({P:a.P+r.P,A:a.A+r.A,AJ:a.AJ+r.AJ,R:a.R+r.R,total:a.total+r.total}),{P:0,A:0,AJ:0,R:0,total:0});
+  $("quarterMeta").textContent=`${dates.length} séance(s) d'appel avec au moins un statut · du ${formatDateShort(from)} au ${formatDateShort(to)}`;
+  let html='<table class="report-table"><thead><tr><th>N°</th><th>Élève</th><th>Présences</th><th>Abs. justifiées</th><th>Abs. non justifiées</th><th>Retards</th><th>Total</th></tr></thead><tbody>';
+  rows.forEach((r,i)=>{html+=`<tr><td>${i+1}</td><td>${esc(r.student.name)}</td><td>${r.P}</td><td>${r.AJ}</td><td>${r.A}</td><td>${r.R}</td><td class="report-total">${r.total}</td></tr>`;});
+  html+=`<tr class="report-total"><td colspan="2">TOTAL CLASSE</td><td>${totals.P}</td><td>${totals.AJ}</td><td>${totals.A}</td><td>${totals.R}</td><td>${totals.total}</td></tr></tbody></table>`;
+  $("quarterReportTable").innerHTML=html;
+}
+function openQuarterReport(){
+  const now=new Date(); const y=now.getFullYear(); const m=now.getMonth();
+  const q=Math.floor(m/3); const start=new Date(y,q*3,1); const end=new Date(y,q*3+3,0);
+  $("quarterClassLabel").textContent=prettyName(currentClass);
+  $("quarterLabel").value=q===0?"1er trimestre":q===1?"2e trimestre":"3e trimestre";
+  $("quarterFrom").value=localISODate(start); $("quarterTo").value=localISODate(end);
+  renderQuarterReport(); openModal("quarterModal");
+}
+$("quarterFrom").addEventListener("change",renderQuarterReport);
+$("quarterTo").addEventListener("change",renderQuarterReport);
+$("quarterLabel").addEventListener("change",()=>{
+  const year=Number((($("quarterFrom").value)||localISODate()).slice(0,4));
+  const q=$("quarterLabel").selectedIndex; const start=new Date(year,q*3,1),end=new Date(year,q*3+3,0);
+  $("quarterFrom").value=localISODate(start);$("quarterTo").value=localISODate(end);renderQuarterReport();
+});
+function csvCell(value){
+  // Protège les séparateurs, guillemets, retours à la ligne et formules Excel.
+  let v=String(value??"");
+  if(/^[\s]*[=+@]/.test(v)) v="'"+v;
+  return '"'+v.replace(/"/g,'""')+'"';
+}
+function downloadCSV(rows,filename){
+  // BOM UTF-8 + séparateur point-virgule : compatible avec Excel en français.
+  const csv="\uFEFF"+rows.map(row=>row.map(csvCell).join(";")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function exportQuarterCSV(){
+  const from=$("quarterFrom").value,to=$("quarterTo").value;
+  if(!from||!to||from>to){toast("Période invalide",true);return;}
+  const {dates,rows}=quarterRows(from,to);
+  const lines=[
+    ["BILAN TRIMESTRIEL",prettyName(currentClass)],
+    ["Période",formatDateShort(from)+" au "+formatDateShort(to)],
+    ["Séances prises en compte",dates.length],[],
+    ["N°","Nom et prénoms","Sexe","Présences (P)","Absences justifiées (AJ)","Absences non justifiées (A)","Retards (R)","Total des statuts"],
+    ...rows.map((r,i)=>[i+1,r.student.name,r.student.sex,r.P,r.AJ,r.A,r.R,r.total])
+  ];
+  const totals=rows.reduce((a,r)=>({P:a.P+r.P,A:a.A+r.A,AJ:a.AJ+r.AJ,R:a.R+r.R,total:a.total+r.total}),{P:0,A:0,AJ:0,R:0,total:0});
+  lines.push(["","TOTAL CLASSE","",totals.P,totals.AJ,totals.A,totals.R,totals.total]);
+  downloadCSV(lines,`Bilan_${currentClass}_${from}_${to}.csv`);
+  toast(`Bilan trimestriel exporté · ${dates.length} séance(s)`);
+}
+function openBackupModal(){
+  const classes=Object.keys(store.appData||{});let sessions=0;
+  classes.forEach(c=>sessions+=Object.keys(store.appData[c]||{}).length);
+  const mode=location.protocol==="file:"?"Fichier HTML ouvert directement (sans installation)":"Application ouverte dans le navigateur";
+  const stockage=storageOK?"stockage navigateur disponible":"stockage navigateur indisponible — téléchargez une sauvegarde dès que possible";
+  $("backupInfo").textContent=`${mode} · ${stockage} · ${classes.length} classe(s), ${sessions} date(s) de séance enregistrée(s) sur cet appareil.`;
+  openModal("backupModal");
+}
+function exportFullBackup(){
+  const payload={format:"appel-mikolongo-backup",version:1,createdAt:new Date().toISOString(),appData:store.appData,customData:store.customData};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`Sauvegarde_Appel_Mikolongo_${localISODate()}.json`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast("Sauvegarde complète téléchargée");
+}
+function restoreFullBackup(event){
+  const file=event.target.files&&event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      if(!data||data.format!=="appel-mikolongo-backup"||!data.appData||typeof data.appData!=="object"||!data.customData||typeof data.customData!=="object") throw new Error("Fichier non reconnu ou incomplet");
+      if(!confirm("ATTENTION : cette restauration remplacera toutes les données actuellement enregistrées sur cet appareil. Avez-vous téléchargé une sauvegarde de l'état actuel ? Continuer ?")) return;
+      const previous=store;
+      store={appData:data.appData,customData:{added:data.customData.added||{},removed:data.customData.removed||{}}};
+      if(!saveStore()){store=previous;throw new Error("Le stockage local a refusé la restauration. Les données en mémoire ont été conservées.");}
+      nextCustomId=9000;Object.values(store.customData.added).forEach(arr=>(arr||[]).forEach(st=>{if(Number(st.id)>=nextCustomId)nextCustomId=Number(st.id)+1;}));
+      ensureSession();render();updateHeader();closeModal("backupModal");toast("Restauration terminée avec succès");
+    }catch(err){console.error(err);toast("Restauration impossible : "+err.message,true);}
+    finally{event.target.value="";}
+  };
+  reader.onerror=()=>toast("Lecture du fichier impossible",true);reader.readAsText(file);
+}
+
+/* EXPORT DU RELEVÉ D'APPEL — format vertical, lisible et filtrable dans Excel */
+function exportCSV(){
+  const filled=getFilledDates(currentClass,"attendance");
+  if(filled.length===0){toast("Aucune séance remplie à exporter",true);return;}
+  const list=studentsOf(currentClass);
+  const rows=[
+    ["RELEVÉ DES APPELS",prettyName(currentClass)],
+    ["Exporté le",formatDateShort(localISODate())],
+    ["Nombre de séances",filled.length],[],
+    ["N°","Nom et prénoms","Sexe","Date","Séance","Statut","Motif"]
+  ];
+  filled.forEach(date=>{
+    const session=store.appData[currentClass][date]||{};
+    list.forEach((student,index)=>{
+      const rec=(session.records||{})[student.id];
+      if(!rec)return;
+      const statusLabels={P:"Présent",A:"Absent non justifié",AJ:"Absent justifié",R:"Retard"};
+      rows.push([index+1,student.name,student.sex,formatDateShort(date),session.label||"",statusLabels[rec.status]||rec.status,rec.motif||""]);
+    });
+  });
+  downloadCSV(rows,`Releve_${currentClass}_${localISODate()}.csv`);
+  toast(`Relevé téléchargé · ${filled.length} séance(s)`);
+}
+
+/* =====================================================================
+   DÉMARRAGE
+   ===================================================================== */
+migrateAll();
+$("dateInput").value=currentDate;
+ensureSession();
+updateHeader();
+render();
+console.log("[Appel] Prêt. Clé=date. Classes:",Object.keys(CLASS_DATA).length);
+console.log("[Appel] localStorage:",storageOK?"OK":"INDISPONIBLE");
+console.log("[Appel] Séances enregistrées 3E-M1:",getAllSessions("3E-M1").length);
+</script>
+</body>
+</html>

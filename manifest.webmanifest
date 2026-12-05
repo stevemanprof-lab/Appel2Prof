@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Appel - Lycée Mikolongo",
+  "short_name": "Appel Mikolongo",
+  "description": "Appel de classe, historique des présences et cahier de texte hors connexion",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f5f9",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
