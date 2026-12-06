@@ -1,5 +1,5 @@
 /* Service worker Appel Mikolongo — cache de l'application pour l'offline */
-const CACHE_NAME = "appel-mikolongo-shell-v4";
+const CACHE_NAME = "appel-mikolongo-shell-v5";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {

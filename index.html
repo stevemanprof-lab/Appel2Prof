@@ -562,6 +562,24 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<div id="cloudAuthPanel" style="position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.72);display:none;align-items:center;justify-content:center;padding:18px;">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:420px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25);">
+    <h2 style="font-size:1.15rem;color:#1e3a8a;margin-bottom:8px;">☁️ Sauvegarde en ligne</h2>
+    <p style="font-size:.85rem;line-height:1.5;color:#475569;margin-bottom:14px;">Connectez-vous pour sauvegarder vos appels sur Supabase et les retrouver sur vos autres appareils. Sans connexion, l’application continue d’enregistrer sur cet appareil.</p>
+    <label style="display:block;font-size:.8rem;font-weight:700;margin:10px 0 5px;">Adresse e-mail</label>
+    <input id="cloudEmail" type="email" autocomplete="username" placeholder="vous@exemple.com" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;">
+    <label style="display:block;font-size:.8rem;font-weight:700;margin:10px 0 5px;">Mot de passe</label>
+    <input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;">
+    <div id="cloudAuthMessage" role="status" style="font-size:.82rem;line-height:1.4;margin-top:10px;color:#475569;"></div>
+    <button id="cloudLoginBtn" onclick="cloudSignIn()" style="width:100%;margin-top:14px;padding:12px;border:0;border-radius:8px;background:#1e3a8a;color:white;font-weight:700;">Se connecter</button>
+    <button onclick="cloudSignUp()" style="width:100%;margin-top:8px;padding:11px;border:1px solid #1e3a8a;border-radius:8px;background:#fff;color:#1e3a8a;font-weight:700;">Créer mon compte</button>
+    <button onclick="cloudSignOut()" style="width:100%;margin-top:8px;padding:10px;border:0;background:transparent;color:#64748b;">Se déconnecter</button>
+    <button onclick="closeCloudAuth()" style="width:100%;margin-top:4px;padding:10px;border:0;background:transparent;color:#64748b;">Fermer</button>
+    <p style="font-size:.72rem;color:#64748b;margin-top:12px;">Chaque compte ne peut lire et modifier que sa propre sauvegarde.</p>
+  </div>
+</div>
+<div id="cloudStatus" onclick="openCloudAuth()" title="Connexion et synchronisation" style="position:fixed;right:10px;top:78px;z-index:30;background:#fff;border:1px solid #cbd5e1;border-radius:20px;padding:7px 11px;font-size:.72rem;font-weight:700;color:#475569;box-shadow:0 2px 8px rgba(0,0,0,.08);cursor:pointer;">☁️ Configurer la synchro</div>
+
 
 <script>
 /* =====================================================================
@@ -935,6 +953,7 @@ function saveStore(){
     localStorage.setItem(STORAGE_KEY,payload);
     // Vérification immédiate : ne jamais annoncer une sauvegarde silencieusement échouée.
     if(localStorage.getItem(STORAGE_KEY)!==payload) throw new Error("Vérification de sauvegarde échouée");
+    scheduleCloudSync();
     return true;
   }catch(e){
     console.error("[Appel] Sauvegarde impossible:",e);
@@ -1872,6 +1891,34 @@ function exportCSV(){
   toast(`Relevé téléchargé · ${filled.length} séance(s)`);
 }
 
+
+/* =====================================================================
+   SUPABASE — sauvegarde cloud privée et synchronisation différée
+   ===================================================================== */
+const CLOUD_URL = "https://vjxajlanomuqbyedvsxp.supabase.co";
+const CLOUD_KEY = "sb_publishable_OzZMcw9kxruaRIMf1a9dNw_Y5jDwf7f";
+const CLOUD_SESSION_KEY = "appel_mikolongo_cloud_session_v1";
+let cloudSession=null, cloudReady=false, cloudSyncTimer=null, cloudSyncBusy=false;
+function cloudStatus(msg,color="#475569"){const el=$("cloudStatus");if(el){el.textContent=msg;el.style.color=color;}}
+function cloudMessage(msg,error=false){const el=$("cloudAuthMessage");if(el){el.textContent=msg;el.style.color=error?"#b91c1c":"#475569";}}
+function openCloudAuth(){$("cloudAuthPanel").style.display="flex";}
+function closeCloudAuth(){$("cloudAuthPanel").style.display="none";}
+function cloudHeaders(token){return {apikey:CLOUD_KEY,Authorization:"Bearer "+(token||CLOUD_KEY),"Content-Type":"application/json"};}
+async function cloudAuthRequest(path,body){const res=await fetch(CLOUD_URL+"/auth/v1/"+path,{method:"POST",headers:cloudHeaders(CLOUD_KEY),body:JSON.stringify(body)});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.msg||data.message||data.error_description||data.error||"Erreur d’authentification ("+res.status+")");return data;}
+function saveCloudSession(data){cloudSession={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600),user:data.user};localStorage.setItem(CLOUD_SESSION_KEY,JSON.stringify(cloudSession));}
+async function cloudEnsureSession(){if(!cloudSession)return false;if(cloudSession.expires_at>Date.now()/1000+90)return true;if(!cloudSession.refresh_token)return false;const d=await cloudAuthRequest("token?grant_type=refresh_token",{refresh_token:cloudSession.refresh_token});saveCloudSession(d);return true;}
+async function cloudSignIn(){const email=$("cloudEmail").value.trim(),password=$("cloudPassword").value;if(!email||!password){cloudMessage("Saisissez votre e-mail et votre mot de passe.",true);return;}try{cloudMessage("Connexion en cours…");const d=await cloudAuthRequest("token?grant_type=password",{email,password});saveCloudSession(d);closeCloudAuth();await cloudInitialSync();}catch(e){cloudMessage(e.message,true);}}
+async function cloudSignUp(){const email=$("cloudEmail").value.trim(),password=$("cloudPassword").value;if(!email||!password){cloudMessage("Saisissez votre e-mail et un mot de passe.",true);return;}if(password.length<8){cloudMessage("Le mot de passe doit contenir au moins 8 caractères.",true);return;}try{cloudMessage("Création du compte…");const d=await cloudAuthRequest("signup",{email,password});if(d.access_token){saveCloudSession(d);closeCloudAuth();await cloudInitialSync();}else cloudMessage("Compte créé. Confirmez votre adresse e-mail depuis le message reçu, puis connectez-vous.");}catch(e){cloudMessage(e.message,true);}}
+async function cloudSignOut(){if(cloudSession?.access_token){try{await fetch(CLOUD_URL+"/auth/v1/logout",{method:"POST",headers:cloudHeaders(cloudSession.access_token)});}catch(e){}}cloudSession=null;cloudReady=false;localStorage.removeItem(CLOUD_SESSION_KEY);cloudStatus("☁️ Non connecté");closeCloudAuth();}
+async function cloudApi(path,options={}){if(!await cloudEnsureSession())throw new Error("Session expirée : reconnectez-vous.");const res=await fetch(CLOUD_URL+"/rest/v1/"+path,{...options,headers:{...cloudHeaders(cloudSession.access_token),...(options.headers||{})}});const txt=await res.text();if(!res.ok)throw new Error(txt||"Erreur Supabase ("+res.status+")");return txt?JSON.parse(txt):null;}
+function hasCahierContent(c){return !!(c&&(c.objectif||c.lecons||c.devoirs||c.documents||Object.values(c.activites||{}).some(Boolean)));}
+function mergeCloudPayload(remote){const local=JSON.parse(JSON.stringify(store));const merged={appData:remote?.appData||{},customData:{added:{},removed:{}}};const classes=new Set([...Object.keys(merged.appData),...Object.keys(local.appData||{})]);classes.forEach(cls=>{const rd=merged.appData[cls]||{},ld=(local.appData||{})[cls]||{},out={...rd};Object.keys(ld).forEach(date=>{const l=ld[date],r=rd[date];if(!r){out[date]=l;return;}out[date]={...r,...l,records:{...(r.records||{}),...(l.records||{})},cahier:hasCahierContent(l.cahier)?l.cahier:(r.cahier||l.cahier)};});merged.appData[cls]=out;});const ar=remote?.customData?.added||{},al=local.customData?.added||{};new Set([...Object.keys(ar),...Object.keys(al)]).forEach(cls=>{const m=new Map();[...(ar[cls]||[]),...(al[cls]||[])].forEach(st=>m.set(String(st.id),st));merged.customData.added[cls]=[...m.values()];});const rr=remote?.customData?.removed||{},rl=local.customData?.removed||{};new Set([...Object.keys(rr),...Object.keys(rl)]).forEach(cls=>merged.customData.removed[cls]=[...new Set([...(rr[cls]||[]),...(rl[cls]||[])])]);store=merged;saveStore();}
+async function cloudPush(){if(!cloudSession||!navigator.onLine||cloudSyncBusy)return;cloudSyncBusy=true;try{const latest=await cloudApi("appel2prof_backups?select=payload&user_id=eq."+encodeURIComponent(cloudSession.user.id)+"&limit=1");if(latest&&latest.length)mergeCloudPayload(latest[0].payload);clearTimeout(cloudSyncTimer);const payload={appData:store.appData,customData:store.customData};await cloudApi("appel2prof_backups?on_conflict=user_id",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({user_id:cloudSession.user.id,payload,updated_at:new Date().toISOString()})});cloudStatus("☁️ Synchronisé", "#15803d");}finally{cloudSyncBusy=false;}}
+function scheduleCloudSync(){if(!cloudReady||!cloudSession||!navigator.onLine)return;clearTimeout(cloudSyncTimer);cloudSyncTimer=setTimeout(()=>cloudPush().catch(e=>{console.warn("[Appel] Sync cloud:",e);cloudStatus("⚠️ Sync à réessayer","#b91c1c");}),1300);}
+async function cloudInitialSync(){if(!cloudSession||!navigator.onLine){cloudStatus("☁️ En attente du réseau");return;}cloudStatus("☁️ Synchronisation…");try{await cloudEnsureSession();const rows=await cloudApi("appel2prof_backups?select=payload,updated_at&user_id=eq."+encodeURIComponent(cloudSession.user.id)+"&limit=1");if(rows&&rows.length)mergeCloudPayload(rows[0].payload);cloudReady=true;await cloudPush();toast("☁️ Sauvegarde en ligne synchronisée");}catch(e){console.error("[Appel] Sync initiale:",e);cloudStatus("⚠️ Sync impossible","#b91c1c");toast("Synchronisation impossible : "+e.message,true);}}
+async function initCloudSync(){try{cloudSession=JSON.parse(localStorage.getItem(CLOUD_SESSION_KEY)||"null");}catch(e){cloudSession=null;}if(cloudSession&&navigator.onLine)await cloudInitialSync();else if(cloudSession)cloudStatus("☁️ En attente du réseau");else cloudStatus("☁️ Configurer la synchro");}
+window.addEventListener("online",()=>{if(cloudSession)cloudInitialSync();});window.addEventListener("offline",()=>cloudStatus("☁️ Hors ligne — sauvegarde locale"));
+
 /* =====================================================================
    DÉMARRAGE
    ===================================================================== */
@@ -1883,6 +1930,7 @@ render();
 console.log("[Appel] Prêt. Clé=date. Classes:",Object.keys(CLASS_DATA).length);
 console.log("[Appel] localStorage:",storageOK?"OK":"INDISPONIBLE");
 console.log("[Appel] Séances enregistrées 3E-M1:",getAllSessions("3E-M1").length);
+initCloudSync();
 </script>
 </body>
 </html>

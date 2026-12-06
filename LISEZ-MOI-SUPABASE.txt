@@ -1,0 +1,15 @@
+APPEL2PROF — VERSION CONNECTÉE À SUPABASE
+
+1. Remplacez index.html dans le dépôt GitHub Appel2Prof par ce fichier.
+2. Remplacez aussi sw.js (version de cache v5).
+3. Conservez manifest.webmanifest et icon.svg tels quels.
+4. Attendez la publication GitHub Pages, puis ouvrez l’application en ligne et actualisez-la.
+5. Touchez le bouton « Configurer la synchro » en haut à droite.
+6. Créez un compte avec votre adresse e-mail et un mot de passe, confirmez l’e-mail si demandé, puis connectez-vous.
+7. La première connexion fusionne les données locales avec la sauvegarde cloud. Ensuite, chaque modification est synchronisée automatiquement quand Internet est disponible.
+
+IMPORTANT : gardez une sauvegarde JSON via le bouton 💾 avant la première connexion. Le compte Supabase est personnel : utilisez le même e-mail et mot de passe sur chaque appareil. Les données restent enregistrées localement quand vous êtes hors ligne.
+
+SÉCURITÉ : la clé intégrée est une clé publishable. La table appel2prof_backups est protégée par RLS et chaque utilisateur ne peut accéder qu’à sa propre sauvegarde. Ne publiez jamais de clé service_role.
+
+Si la confirmation d’e-mail redirige vers une mauvaise adresse, configurez dans Supabase Authentication > URL Configuration : Site URL = https://stevemanprof-lab.github.io/Appel2Prof/ et ajoutez cette même URL aux Redirect URLs.
